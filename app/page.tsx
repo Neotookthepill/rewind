@@ -5,6 +5,7 @@ import { dayLabel, dateLabel } from "@/lib/format";
 import { utcToday } from "@/lib/seed";
 import { Countdown } from "@/components/Countdown";
 import { HeroPaper } from "@/components/hero-paper";
+import { Showcase } from "@/components/showcase";
 import { EraMarquee } from "@/components/EraMarquee";
 import { Reveal } from "@/components/Reveal";
 import { Tilt } from "@/components/Tilt";
@@ -46,6 +47,8 @@ export default async function Home() {
             : null
         }
       />
+
+      <Showcase />
 
       <section className="wrap" style={{ paddingTop: 26 }}>
         <div className="steps">
