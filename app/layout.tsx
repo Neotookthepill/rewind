@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
+import { MobileCta } from "@/components/MobileCta";
 
 export const metadata: Metadata = {
   title: "Rewind — prove you can trade",
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <Nav />
         <main>{children}</main>
+        <MobileCta />
       </body>
     </html>
   );

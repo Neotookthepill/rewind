@@ -12,7 +12,7 @@ export default function HowPage() {
     <>
       <section className="wrap" style={{ padding: "56px 0 20px" }}>
         <div className="eyebrow">How it works</div>
-        <h1 style={{ fontSize: "clamp(34px,5vw,56px)", letterSpacing: "-0.045em", marginTop: 12, lineHeight: 1.02 }}>
+        <h1 className="serif-title" style={{ fontSize: "clamp(34px,5vw,56px)", letterSpacing: "-0.045em", marginTop: 12, lineHeight: 1.02 }}>
           No house edge.
           <br />
           No luck multiplier.

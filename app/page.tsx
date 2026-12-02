@@ -142,7 +142,77 @@ export default async function Home() {
         <EraMarquee />
       </section>
 
-      <section className="wrap" style={{ paddingTop: 34 }}>
+      <section className="wrap" style={{ paddingTop: 26 }}>
+        <div className="steps">
+          <div className="step">
+            <div className="step-n">01 / PLAY</div>
+            <h3>90 seconds, 90 days</h3>
+            <p>In or out, 10 bps a switch. The asset stays hidden until the end.</p>
+            <span className="step-arrow" aria-hidden>
+              →
+            </span>
+          </div>
+          <div className="step">
+            <div className="step-n">02 / SCORE</div>
+            <h3>Measured against the oracle</h3>
+            <p>Your score is the share of the available move you actually captured.</p>
+            <span className="step-arrow" aria-hidden>
+              →
+            </span>
+          </div>
+          <div className="step">
+            <div className="step-n">03 / PROVE</div>
+            <h3>A credential, not a screenshot</h3>
+            <p>Hashed and anchored on Solana. Anyone can verify it, forever.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap section">
+        <div className="rules-grid">
+          <Reveal>
+            <div>
+              <div className="eyebrow">The whole game</div>
+              <h2 className="rules-title">
+                Three rules.
+                <br />
+                No casino.
+              </h2>
+              <p className="muted rules-lede">
+                No deposit, no leverage, no house edge. The only thing you can lose is the run.
+              </p>
+            </div>
+          </Reveal>
+
+          <Reveal delay={80}>
+            <div className="rules-list">
+              <div className="rule-item">
+                <h3>Same history, same start</h3>
+                <p>
+                  The asset and the era come from a hash of the UTC date. Everyone who plays today
+                  faces the exact same market — nobody can pick a flattering chart.
+                </p>
+              </div>
+              <div className="rule-item">
+                <h3>Decisions, not luck</h3>
+                <p>
+                  We replay your switches against a perfect-foresight oracle. The score is the share of
+                  the available move you actually captured, not how lucky the tape was.
+                </p>
+              </div>
+              <div className="rule-item">
+                <h3>A record you can&apos;t edit</h3>
+                <p>
+                  Every finished run is hashed and written to Solana as a memo transaction. Third
+                  parties can verify your history without trusting our database — or us.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="wrap" style={{ paddingTop: 72 }}>
         <div className="stats-strip">
           <div>
             <div className="k mono">{stats.assets}</div>
@@ -165,52 +235,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="wrap section">
-        <Reveal>
-          <div className="section-head">
-            <h2>
-              Three rules.
-              <br />
-              No casino.
-            </h2>
-            <span className="eyebrow">The whole game</span>
-          </div>
-        </Reveal>
-        <div className="grid-3">
-          <Reveal delay={0}>
-            <div className="card card-pad feature hover-lift">
-              <div className="feature-num">01 / ONE RUN A DAY</div>
-              <h3>Same history, same start.</h3>
-              <p>
-                The asset and the era come from a hash of the UTC date. Everyone who plays today faces
-                the exact same market. Nobody can pick a flattering chart.
-              </p>
-            </div>
-          </Reveal>
-          <Reveal delay={80}>
-            <div className="card card-pad feature hover-lift">
-              <div className="feature-num">02 / DECISIONS, NOT LUCK</div>
-              <h3>Scored against perfection.</h3>
-              <p>
-                We replay your switches against a perfect-foresight oracle. The score is the share of
-                the available move you actually captured — not how lucky the tape was.
-              </p>
-            </div>
-          </Reveal>
-          <Reveal delay={160}>
-            <div className="card card-pad feature hover-lift">
-              <div className="feature-num">03 / ANCHORED ON SOLANA</div>
-              <h3>A record you can&apos;t edit.</h3>
-              <p>
-                Every finished run is hashed and written to Solana as a memo transaction. Third parties
-                can verify your history without trusting our database — or us.
-              </p>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="wrap section" style={{ paddingTop: 0 }}>
+      <section className="wrap section board-section">
         <Reveal>
           <div className="section-head">
             <h2>Today&apos;s board</h2>
