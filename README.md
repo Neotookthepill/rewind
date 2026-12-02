@@ -8,7 +8,7 @@ Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-ta
 
 ![Rewind landing page](docs/home.png)
 
-<sub>Full page: [docs/full.png](docs/full.png) · Scroll sequence: [docs/sequence.png](docs/sequence.png) · The wall: [docs/wall.png](docs/wall.png) · Card system: [docs/cards.png](docs/cards.png)</sub>
+<sub>Full page: [docs/full.png](docs/full.png) · Scroll sequence: [docs/sequence.png](docs/sequence.png) · The wall: [docs/wall.png](docs/wall.png) · Card system: [docs/cards.png](docs/cards.png) · 3D card: [docs/card3d.png](docs/card3d.png)</sub>
 
 | | |
 |---|---|
