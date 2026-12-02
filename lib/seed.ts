@@ -2,21 +2,25 @@ import crypto from "node:crypto";
 
 export const RUN_DAYS = 90;
 export const REVEAL_DAYS = 30;
+/** How far back the era pick can throw you, in days (~10 years). */
+export const ERA_MAX_DAYS = 3_650;
 
-/** Deterministic daily seed. Same date => same asset, same window, forever. */
+/**
+ * Deterministic daily seed. Same date => same asset, same era, same window.
+ * The era offset lets a challenge drop you into 2019 as easily as last quarter.
+ */
 export function seedFor(date: string, assetCount: number) {
   const digest = crypto.createHash("sha256").update(`rewind:v1:${date}`).digest();
   const assetIndex = digest.readUInt32BE(0) % Math.max(1, assetCount);
+  const eraDays = digest.readUInt32BE(4) % (ERA_MAX_DAYS + 1);
 
   const challengeDay = Date.parse(`${date}T00:00:00Z`);
-  const windowEndMs = challengeDay - REVEAL_DAYS * 86_400_000;
-  const windowStartMs = windowEndMs - RUN_DAYS * 86_400_000;
+  const anchorEnd = challengeDay - REVEAL_DAYS * 86_400_000;
 
   return {
     assetIndex,
-    windowStart: Math.floor(windowStartMs / 1000),
-    windowEnd: Math.floor(windowEndMs / 1000),
-    revealEnd: Math.floor(challengeDay / 1000),
+    eraDays,
+    anchorEnd: Math.floor(anchorEnd / 1000),
   };
 }
 

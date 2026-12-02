@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { RUN_DAYS, seedFor } from "./seed";
+import { REVEAL_DAYS, RUN_DAYS, seedFor } from "./seed";
 import { titleize } from "./format";
 import type { AssetHistory, AssetMeta, Category, Challenge, ChallengeSecret } from "./types";
 
@@ -90,46 +90,56 @@ export function buildChallenge(date: string): BuiltChallenge | null {
   // Index over the *declared* universe, not the files on disk, so prefetching
   // more history never changes a past or present challenge.
   const seed = seedFor(date, universe.length);
+  const DAY = 86_400;
 
-  for (let k = 0; k < universe.length; k++) {
-    const entry = universe[(seed.assetIndex + k) % universe.length];
-    const history = byId.get(entry.id);
-    if (!history) continue;
-    const inWindow = history.points.filter(([t]) => t >= seed.windowStart && t <= seed.windowEnd);
-    if (inWindow.length < 60) continue;
+  // First pass: the asset and era the hash picked. Second pass: same assets,
+  // most recent window — so an asset minted after the picked era still works.
+  for (const eraDays of [seed.eraDays, 0]) {
+    const windowEnd = seed.anchorEnd - eraDays * DAY;
+    const windowStart = windowEnd - RUN_DAYS * DAY;
+    const revealEnd = windowEnd + REVEAL_DAYS * DAY;
 
-    const window = inWindow.slice(0, RUN_DAYS);
-    const closes = window.map(([, price]) => price);
-    const lastT = window[window.length - 1][0];
+    for (let k = 0; k < universe.length; k++) {
+      const entry = universe[(seed.assetIndex + k) % universe.length];
+      const history = byId.get(entry.id);
+      if (!history) continue;
 
-    const future = history.points
-      .filter(([t]) => t > lastT && t <= seed.revealEnd)
-      .map(([, price]) => price)
-      .slice(0, 30);
+      const inWindow = history.points.filter(([t]) => t >= windowStart && t <= windowEnd);
+      if (inWindow.length < 60) continue;
 
-    const info = meta.get(history.id);
+      const window = inWindow.slice(0, RUN_DAYS);
+      const closes = window.map(([, price]) => price);
+      const lastT = window[window.length - 1][0];
 
-    return {
-      challenge: {
-        id: date,
-        date,
-        createdAt: new Date().toISOString(),
-        candles: closes,
-        windowStart: window[0][0],
-        windowEnd: lastT,
-        revealEnd: seed.revealEnd,
-        category: history.category as Category,
-      },
-      secret: {
-        assetId: history.id,
-        symbol: info?.symbol?.toUpperCase() ?? history.id.slice(0, 4).toUpperCase(),
-        name: info?.name ?? titleize(history.id),
-        image: info?.image ?? "",
-        rank: info?.rank ?? null,
-        future,
-        futureStart: seed.revealEnd,
-      },
-    };
+      const future = history.points
+        .filter(([t]) => t > lastT && t <= revealEnd)
+        .map(([, price]) => price)
+        .slice(0, REVEAL_DAYS);
+
+      const info = meta.get(history.id);
+
+      return {
+        challenge: {
+          id: date,
+          date,
+          createdAt: new Date().toISOString(),
+          candles: closes,
+          windowStart: window[0][0],
+          windowEnd: lastT,
+          revealEnd,
+          category: history.category as Category,
+        },
+        secret: {
+          assetId: history.id,
+          symbol: info?.symbol?.toUpperCase() ?? history.id.slice(0, 4).toUpperCase(),
+          name: info?.name ?? titleize(history.id),
+          image: info?.image ?? "",
+          rank: info?.rank ?? null,
+          future,
+          futureStart: revealEnd,
+        },
+      };
+    }
   }
 
   return null;

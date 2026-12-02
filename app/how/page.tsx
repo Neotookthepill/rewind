@@ -31,17 +31,20 @@ export default function HowPage() {
         <div className="card card-pad">
           <p style={{ fontSize: 15, lineHeight: 1.7 }}>
             Every challenge is derived from the UTC date. We hash <code className="mono">rewind:v1:&lt;date&gt;</code>{" "}
-            with SHA-256, read the first four bytes as an unsigned integer, and use it to pick one asset
-            from the rotation and one 90-day window. The window always ends 30 days before the challenge
-            date, so the “what happened next” reveal is already history.
+            with SHA-256, read the first four bytes to pick one asset from the rotation, and the next
+            four to pick an <b>era</b> — up to ten years back. The window is then 90 days long, and the
+            “what happened next” reveal is the 30 days that follow it.
           </p>
-          <pre className="code mt-16">{`seed      = sha256("rewind:v1:" + date)
-asset     = universe[seed.readUInt32BE(0) % universe.length]
-windowEnd = date - 30 days
+          <pre className="code mt-16">{`seed        = sha256("rewind:v1:" + date)
+asset       = universe[seed.readUInt32BE(0) % universe.length]
+era         = seed.readUInt32BE(4) % 3651        // days back
+windowEnd   = date - 30 days - era
 windowStart = windowEnd - 90 days`}</pre>
           <p className="hint mt-16" style={{ fontSize: 13 }}>
-            Anyone can recompute today&apos;s asset and window from the date alone. That is the point:
-            we cannot pick a flattering chart after seeing who signed up.
+            Anyone can recompute today&apos;s asset, era and window from the date alone. That is the
+            point: we cannot pick a flattering chart after seeing who signed up. If the asset did not
+            exist yet in the drawn era, the challenge falls back to its most recent window — the same
+            fallback for everyone.
           </p>
         </div>
       </section>

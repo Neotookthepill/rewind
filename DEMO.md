@@ -35,7 +35,9 @@ Switch 4–6 times, deliberately: one early entry, one exit before a drop, one r
 At the end, the reveal lands.
 
 **Voice:**
-> "…and it was Fetch.ai, in the autumn of 2026."
+> "…and it was Bitcoin, in the spring of 2022.”
+
+(swap in whatever asset and era the day actually serves — the reveal is the point.)
 
 ## 1:40 — 2:10 · The verdict
 
@@ -53,7 +55,7 @@ Scroll to the metrics row, then to the credential card.
 **Screen:** click **Verify on Solana**. Show the transaction on Solscan.
 
 **Voice:**
-> "Here's the part that makes it a credential and not a leaderboard. Every run is hashed and written to Solana as a memo. The hash covers the asset, every one of my 89 decisions, my equity and my score. Anyone can recompute it and compare. I can't edit this, and neither can Rewind."
+> "This is what makes it a credential and not a leaderboard. Every run is hashed and written to Solana as a memo. The hash covers the asset, every one of my 89 decisions, my equity and my score. Anyone can recompute it and compare. I can't edit this, and neither can Rewind."
 
 Zoom on the memo string `rewind:v1:2026-12-02:…` and the block time.
 

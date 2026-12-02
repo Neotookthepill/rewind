@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-02T19:59:34.974Z",
+ "fetchedAt": "2026-12-02T20:12:14.828Z",
  "assets": [
   {
    "id": "bitcoin",
@@ -152,7 +152,7 @@
    "id": "render-token",
    "symbol": "render",
    "name": "Render",
-   "rank": 80,
+   "rank": 81,
    "image": "https://coin-images.coingecko.com/coins/images/11636/large/rndr.png?1696511529"
   },
   {
@@ -194,7 +194,7 @@
    "id": "curve-dao-token",
    "symbol": "crv",
    "name": "Curve DAO",
-   "rank": 128,
+   "rank": 129,
    "image": "https://coin-images.coingecko.com/coins/images/12124/large/Curve.png?1696511967"
   },
   {
@@ -236,7 +236,7 @@
    "id": "dogwifcoin",
    "symbol": "wif",
    "name": "dogwifhat",
-   "rank": 192,
+   "rank": 193,
    "image": "https://coin-images.coingecko.com/coins/images/33566/large/dogwifhat.jpg?1702499428"
   },
   {

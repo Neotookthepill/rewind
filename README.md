@@ -27,11 +27,12 @@ Rewind starts from a different premise: **a performance record should be checkab
 ```
 seed        = sha256("rewind:v1:" + UTC date)
 asset       = universe[seed.readUInt32BE(0) % universe.length]
-windowEnd   = date - 30 days
+era         = seed.readUInt32BE(4) % 3651      // days back, up to ~10 years
+windowEnd   = date - 30 days - era
 windowStart = windowEnd - 90 days
 ```
 
-The window always ends 30 days before the challenge date, so the "what happened next" reveal is already history. Anyone can recompute today's asset and window from the date alone — we cannot pick a flattering chart after seeing who signed up.
+The era offset is what makes the archive matter: a challenge can drop you into 2019 as easily as last quarter, and the "what happened next" reveal is already history. If the drawn asset did not exist yet in that era, the window falls back to its most recent one — same fallback for everyone. Anyone can recompute today's asset, era and window from the date alone, so we cannot pick a flattering chart after seeing who signed up.
 
 ### 2. The run
 
@@ -163,9 +164,8 @@ scripts/
 ## What's next
 
 - **NFT credentials** — the card as a compressed NFT whose rarity is derived from the rating.
-- **Sponsored seasons** — a project sponsors the day, funds the prize pool, gets its asset featured.
 - **Talent layer** — prop firms and copy-trading platforms pay for access to verified traders, with the player's consent.
-- **More history** — full 13-year archive per asset with a pro key, so the daily seed can draw from any market cycle.
+- **Sponsored seasons** — weekly and monthly boards with USDC prize pools funded by the sponsor of the day.
 
 ## Attribution
 

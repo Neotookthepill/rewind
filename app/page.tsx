@@ -110,7 +110,9 @@ export default async function Home() {
             <div className="l">assets in rotation</div>
           </div>
           <div>
-            <div className="k mono">{stats.days}d</div>
+            <div className="k mono">
+              {stats.days >= 730 ? `${(stats.days / 365).toFixed(1)}y` : `${stats.days}d`}
+            </div>
             <div className="l">of market history</div>
           </div>
           <div>
