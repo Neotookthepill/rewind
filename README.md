@@ -8,6 +8,8 @@ Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-ta
 
 ![Rewind landing page](docs/home.png)
 
+<sub>Full page: [docs/full.png](docs/full.png)</sub>
+
 | | |
 |---|---|
 | ![The run](docs/play.png) | ![The result](docs/result.png) |
