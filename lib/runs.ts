@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { getChallenge } from "./data";
+import { challengeForRun, getChallenge } from "./data";
 import { ratingFor, scoreRun, tierFor, nextTier } from "./engine";
 import { sanitizeHandle, dayLabel } from "./format";
 import { isDateKey, runHash, shiftDate, utcToday } from "./seed";
@@ -231,19 +231,34 @@ export async function getLeaderboard(scope: "day" | "all", date = utcToday()) {
       .map(([handle, list]) => {
         const rating = ratingFor(ratedScores(list));
         const best = list.reduce((acc, r) => (r.score > acc.score ? r : acc), list[0]);
+        const tier = tierFor(rating, list.length);
+        const { candles } = challengeForRun(best);
+        const step = Math.max(1, Math.ceil(candles.length / 16));
+        const prices = candles.filter((_, i) => i % step === 0);
+        const longCount = best.decisions.filter((d) => d === 1).length;
         return {
           handle,
           rating: Math.round(rating),
           runs: list.length,
           bestScore: Math.round(best.score * 10) / 10,
           bestRunId: best.id,
-          tier: tierFor(rating, list.length).label,
-          tierColor: tierFor(rating, list.length).color,
+          tier: tier.label,
+          tierKey: tier.key,
+          tierColor: tier.color,
+          symbol: best.symbol,
+          alpha: best.alpha,
+          side: longCount > best.decisions.length / 2 ? "LONG" : "CASH",
+          entry: prices.length ? prices[0] : 0,
+          exit: prices.length ? prices[prices.length - 1] : 0,
+          prices,
+          wins: list.filter((r) => r.alpha > 0).length,
+          streak: db.players[handle]?.streak ?? 0,
+          rank: 0,
         };
       })
       .sort((a, b) => b.rating - a.rating)
       .slice(0, 50)
-      .map((row, i) => ({ rank: i + 1, ...row }));
+      .map((row, i) => ({ ...row, rank: i + 1 }));
 
     return { scope: "all" as const, date, rows, players: rows.length, runs: runs.length };
   });

@@ -2012,3 +2012,109 @@ body.theme-paper .progress > div {
 body.theme-paper .cred-tier {
   color: inherit;
 }
+
+/* ---------- trading card object ---------- */
+
+.tcard {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  isolation: isolate;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 26px 60px rgba(11, 11, 12, 0.22);
+  will-change: transform;
+}
+
+.tcard__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.tcard__noise {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-size: 160px 160px;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.tcard__foil {
+  position: absolute;
+  inset: -30%;
+  z-index: 2;
+  opacity: 0;
+  mix-blend-mode: color-dodge;
+  filter: blur(18px);
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.tcard:hover .tcard__foil {
+  opacity: var(--foil-opacity, 0.6);
+}
+
+.tcard__edge {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2px 8px rgba(0, 0, 0, 0.28);
+}
+
+.tcard__content {
+  position: relative;
+  z-index: 4;
+  padding: 20px;
+}
+
+.tcard__avatar {
+  border-color: var(--edge);
+  background: rgba(0, 0, 0, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.tcard__call {
+  border-color: var(--edge);
+  background: rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(2px);
+}
+
+.tcard__barcode {
+  opacity: 0.6;
+  background-image: repeating-linear-gradient(
+    90deg,
+    currentColor 0 1px,
+    transparent 1px 3px,
+    currentColor 3px 5px,
+    transparent 5px 8px
+  );
+}
+
+.tcard__score {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+body.theme-paper .tabs {
+  background: rgba(255, 255, 255, 0.45);
+  border-color: var(--line-strong);
+}
+
+body.theme-paper .tabs a {
+  color: var(--muted);
+}
+
+body.theme-paper .tabs a[data-active="true"] {
+  background: #0b0b0c;
+  color: #f2ede3;
+}
+
+body.theme-paper .empty {
+  color: var(--dim);
+}

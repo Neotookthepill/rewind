@@ -8,7 +8,7 @@ Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-ta
 
 ![Rewind landing page](docs/home.png)
 
-<sub>Full page: [docs/full.png](docs/full.png) · The scroll sequence: [docs/sequence.png](docs/sequence.png)</sub>
+<sub>Full page: [docs/full.png](docs/full.png) · Scroll sequence: [docs/sequence.png](docs/sequence.png) · The wall: [docs/wall.png](docs/wall.png)</sub>
 
 | | |
 |---|---|
