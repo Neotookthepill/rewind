@@ -6,6 +6,12 @@ Rewind is a daily skill test for traders. Every day, one asset and one 90-day wi
 
 Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API × Superteam, December 2026).
 
+![Rewind landing page](docs/home.png)
+
+| | |
+|---|---|
+| ![The run](docs/play.png) | ![The result](docs/result.png) |
+
 ---
 
 ## The problem
@@ -164,6 +170,21 @@ scripts/
 ## Attribution
 
 All price data is provided by the [Coingecko API](https://www.coingecko.com/en/api). Every screen that displays a price carries the "Data by Coingecko API" attribution.
+
+## Troubleshooting
+
+**`Failed to load SWC binary`** — on macOS, a hardened Node binary can refuse the native
+`@next/swc-*` addon (team-ID mismatch in the code signature). Next falls back to a WASM build:
+
+```bash
+pnpm add -D @next/swc-wasm-nodejs@<your next version>
+NEXT_TEST_WASM_DIR="$PWD/node_modules/@next/swc-wasm-nodejs" pnpm dev
+```
+
+**Runs show "local proof"** — the signer has no SOL. Fund the address printed by
+`pnpm keypair` at https://faucet.solana.com (Devnet), restart the server, and new runs anchor.
+
+**The leaderboard is empty** — `data/db.json` is gitignored. Run `pnpm demo:seed`.
 
 ## Licence
 
