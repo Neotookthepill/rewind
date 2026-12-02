@@ -1,3 +1,11 @@
+import fs0 from "node:fs";
+// Load .env.local so `pnpm fetch` picks up the Analyst key without exporting it.
+try {
+  for (const line of fs0.readFileSync(".env.local", "utf8").split("\n")) {
+    const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
+    if (match && !process.env[match[1]]) process.env[match[1]] = match[2].trim();
+  }
+} catch {}
 import fs from "node:fs/promises";
 import path from "node:path";
 
