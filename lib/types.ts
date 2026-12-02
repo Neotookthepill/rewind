@@ -1,0 +1,86 @@
+export type Category = "L1" | "L2" | "DeFi" | "Meme" | "AI" | "Infra" | "RWA";
+
+export type AssetMeta = {
+  id: string;
+  symbol: string;
+  name: string;
+  rank: number | null;
+  image: string;
+};
+
+export type AssetHistory = {
+  id: string;
+  category: Category;
+  source: string;
+  fetchedAt: string;
+  days: string;
+  points: [number, number][]; // [unix seconds, usd price]
+};
+
+export type Challenge = {
+  id: string; // challenge date, YYYY-MM-DD
+  date: string;
+  createdAt: string;
+  candles: number[]; // daily closes, 90 of them
+  windowStart: number; // unix seconds
+  windowEnd: number;
+  revealEnd: number;
+  category: Category;
+};
+
+export type ChallengeSecret = {
+  assetId: string;
+  symbol: string;
+  name: string;
+  image: string;
+  rank: number | null;
+  future: number[]; // daily closes after the window, up to 30
+  futureStart: number;
+};
+
+export type RunDecision = 0 | 1;
+
+export type RunRecord = {
+  id: string;
+  date: string;
+  handle: string;
+  assetId: string;
+  symbol: string;
+  name: string;
+  category: Category;
+  windowStart: number;
+  windowEnd: number;
+  decisions: RunDecision[];
+  equity: number;
+  hold: number;
+  oracle: number;
+  alpha: number;
+  regret: number;
+  score: number;
+  trades: number;
+  maxDrawdown: number;
+  createdAt: string;
+  hash: string;
+  anchor: Anchor;
+};
+
+export type Anchor = {
+  status: "anchored" | "local";
+  signature?: string;
+  cluster?: string;
+  reason?: string;
+  at: string;
+};
+
+export type PlayerRecord = {
+  handle: string;
+  createdAt: string;
+  lastPlayedAt: string;
+  streak: number;
+  runs: string[];
+};
+
+export type DB = {
+  runs: Record<string, RunRecord>;
+  players: Record<string, PlayerRecord>;
+};

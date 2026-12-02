@@ -1,0 +1,250 @@
+{
+ "fetchedAt": "2026-12-02T19:59:34.974Z",
+ "assets": [
+  {
+   "id": "bitcoin",
+   "symbol": "btc",
+   "name": "Bitcoin",
+   "rank": 1,
+   "image": "https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400"
+  },
+  {
+   "id": "ethereum",
+   "symbol": "eth",
+   "name": "Ethereum",
+   "rank": 2,
+   "image": "https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628"
+  },
+  {
+   "id": "binancecoin",
+   "symbol": "bnb",
+   "name": "BNB",
+   "rank": 4,
+   "image": "https://coin-images.coingecko.com/coins/images/825/large/bnb-icon2_2x.png?1696501970"
+  },
+  {
+   "id": "solana",
+   "symbol": "sol",
+   "name": "Solana",
+   "rank": 7,
+   "image": "https://coin-images.coingecko.com/coins/images/4128/large/solana.png?1718769756"
+  },
+  {
+   "id": "tron",
+   "symbol": "trx",
+   "name": "TRON",
+   "rank": 9,
+   "image": "https://coin-images.coingecko.com/coins/images/1094/large/photo_2026-04-13_09-59-16.png?1776048311"
+  },
+  {
+   "id": "dogecoin",
+   "symbol": "doge",
+   "name": "Dogecoin",
+   "rank": 12,
+   "image": "https://coin-images.coingecko.com/coins/images/5/large/dogecoin.png?1696501409"
+  },
+  {
+   "id": "chainlink",
+   "symbol": "link",
+   "name": "Chainlink",
+   "rank": 17,
+   "image": "https://coin-images.coingecko.com/coins/images/877/large/Chainlink_Logo_500.png?1760023405"
+  },
+  {
+   "id": "cardano",
+   "symbol": "ada",
+   "name": "Cardano",
+   "rank": 18,
+   "image": "https://coin-images.coingecko.com/coins/images/975/large/cardano.png?1696502090"
+  },
+  {
+   "id": "near",
+   "symbol": "near",
+   "name": "NEAR Protocol",
+   "rank": 23,
+   "image": "https://coin-images.coingecko.com/coins/images/10365/large/near.jpg?1696510367"
+  },
+  {
+   "id": "uniswap",
+   "symbol": "uni",
+   "name": "Uniswap",
+   "rank": 26,
+   "image": "https://coin-images.coingecko.com/coins/images/12504/large/uniswap-logo.png?1720676669"
+  },
+  {
+   "id": "avalanche-2",
+   "symbol": "avax",
+   "name": "Avalanche",
+   "rank": 28,
+   "image": "https://coin-images.coingecko.com/coins/images/12559/large/Avalanche_Circle_RedWhite_Trans.png?1696512369"
+  },
+  {
+   "id": "sui",
+   "symbol": "sui",
+   "name": "Sui",
+   "rank": 30,
+   "image": "https://coin-images.coingecko.com/coins/images/26375/large/sui-ocean-square.png?1727791290"
+  },
+  {
+   "id": "bittensor",
+   "symbol": "tao",
+   "name": "Bittensor",
+   "rank": 39,
+   "image": "https://coin-images.coingecko.com/coins/images/28452/large/ARUsPeNQ_400x400.jpeg?1696527447"
+  },
+  {
+   "id": "aave",
+   "symbol": "aave",
+   "name": "Aave",
+   "rank": 51,
+   "image": "https://coin-images.coingecko.com/coins/images/12645/large/aave-token-round.png?1720472354"
+  },
+  {
+   "id": "ethena",
+   "symbol": "ena",
+   "name": "Ethena",
+   "rank": 54,
+   "image": "https://coin-images.coingecko.com/coins/images/36530/large/ethena.png?1711701436"
+  },
+  {
+   "id": "ondo-finance",
+   "symbol": "ondo",
+   "name": "Ondo",
+   "rank": 55,
+   "image": "https://coin-images.coingecko.com/coins/images/26580/large/ONDO.png?1696525656"
+  },
+  {
+   "id": "mantle",
+   "symbol": "mnt",
+   "name": "Mantle",
+   "rank": 58,
+   "image": "https://coin-images.coingecko.com/coins/images/30980/large/MNT_Token_Logo.png?1765516974"
+  },
+  {
+   "id": "polkadot",
+   "symbol": "dot",
+   "name": "Polkadot",
+   "rank": 63,
+   "image": "https://coin-images.coingecko.com/coins/images/12171/large/polkadot.jpg?1766533446"
+  },
+  {
+   "id": "internet-computer",
+   "symbol": "icp",
+   "name": "Internet Computer",
+   "rank": 65,
+   "image": "https://coin-images.coingecko.com/coins/images/14495/large/Internet_Computer_logo.png?1696514180"
+  },
+  {
+   "id": "arbitrum",
+   "symbol": "arb",
+   "name": "Arbitrum",
+   "rank": 72,
+   "image": "https://coin-images.coingecko.com/coins/images/16547/large/arb.jpg?1721358242"
+  },
+  {
+   "id": "jupiter-exchange-solana",
+   "symbol": "jup",
+   "name": "Jupiter",
+   "rank": 76,
+   "image": "https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489"
+  },
+  {
+   "id": "render-token",
+   "symbol": "render",
+   "name": "Render",
+   "rank": 80,
+   "image": "https://coin-images.coingecko.com/coins/images/11636/large/rndr.png?1696511529"
+  },
+  {
+   "id": "filecoin",
+   "symbol": "fil",
+   "name": "Filecoin",
+   "rank": 102,
+   "image": "https://coin-images.coingecko.com/coins/images/12817/large/filecoin.png?1696512609"
+  },
+  {
+   "id": "pyth-network",
+   "symbol": "pyth",
+   "name": "Pyth Network",
+   "rank": 110,
+   "image": "https://coin-images.coingecko.com/coins/images/31924/large/pyth.png?1701245725"
+  },
+  {
+   "id": "raydium",
+   "symbol": "ray",
+   "name": "Raydium",
+   "rank": 111,
+   "image": "https://coin-images.coingecko.com/coins/images/13928/large/PSigc4ie_400x400.jpg?1696513668"
+  },
+  {
+   "id": "aptos",
+   "symbol": "apt",
+   "name": "Aptos",
+   "rank": 114,
+   "image": "https://coin-images.coingecko.com/coins/images/26455/large/Aptos-Network-Profile-Picture_%281%29.png?1788259511"
+  },
+  {
+   "id": "fetch-ai",
+   "symbol": "fet",
+   "name": "Artificial Superintelligence Alliance",
+   "rank": 125,
+   "image": "https://coin-images.coingecko.com/coins/images/5681/large/ASI.png?1719827289"
+  },
+  {
+   "id": "curve-dao-token",
+   "symbol": "crv",
+   "name": "Curve DAO",
+   "rank": 128,
+   "image": "https://coin-images.coingecko.com/coins/images/12124/large/Curve.png?1696511967"
+  },
+  {
+   "id": "starknet",
+   "symbol": "strk",
+   "name": "Starknet",
+   "rank": 151,
+   "image": "https://coin-images.coingecko.com/coins/images/26433/large/starknet.png?1696525507"
+  },
+  {
+   "id": "lido-dao",
+   "symbol": "ldo",
+   "name": "Lido DAO",
+   "rank": 153,
+   "image": "https://coin-images.coingecko.com/coins/images/13573/large/Lido_DAO.png?1696513326"
+  },
+  {
+   "id": "bonk",
+   "symbol": "bonk",
+   "name": "Bonk",
+   "rank": 158,
+   "image": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587"
+  },
+  {
+   "id": "the-graph",
+   "symbol": "grt",
+   "name": "The Graph",
+   "rank": 170,
+   "image": "https://coin-images.coingecko.com/coins/images/13397/large/Graph_Token.png?1696513159"
+  },
+  {
+   "id": "optimism",
+   "symbol": "op",
+   "name": "Optimism",
+   "rank": 173,
+   "image": "https://coin-images.coingecko.com/coins/images/25244/large/Token.png?1774456081"
+  },
+  {
+   "id": "dogwifcoin",
+   "symbol": "wif",
+   "name": "dogwifhat",
+   "rank": 192,
+   "image": "https://coin-images.coingecko.com/coins/images/33566/large/dogwifhat.jpg?1702499428"
+  },
+  {
+   "id": "maker",
+   "symbol": "mkr",
+   "name": "Maker",
+   "rank": null,
+   "image": "https://coin-images.coingecko.com/coins/images/1364/large/Mark_Maker.png?1696502423"
+  }
+ ]
+}

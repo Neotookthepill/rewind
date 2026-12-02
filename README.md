@@ -1,0 +1,170 @@
+# Rewind
+
+**Prove you can trade. Without risking a dollar.**
+
+Rewind is a daily skill test for traders. Every day, one asset and one 90-day window of real market history are picked from a hash of the date. Everyone who plays that day faces the exact same tape, gets the same $1,000 of virtual capital, and has 90 seconds to trade it. Your decisions are scored against a perfect-foresight oracle, hashed, and timestamped on Solana.
+
+Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API × Superteam, December 2026).
+
+---
+
+## The problem
+
+Every trader on Crypto Twitter has a track record. A screenshot, a spreadsheet, a pinned tweet. None of it is verifiable, and all of it is editable. Meanwhile the firms that need to find good traders — prop desks, funds, copy-trading platforms — have no way to tell skill from survivorship bias.
+
+Rewind starts from a different premise: **a performance record should be checkable by a stranger, without trusting the platform.**
+
+## How it works
+
+### 1. The daily seed
+
+```
+seed        = sha256("rewind:v1:" + UTC date)
+asset       = universe[seed.readUInt32BE(0) % universe.length]
+windowEnd   = date - 30 days
+windowStart = windowEnd - 90 days
+```
+
+The window always ends 30 days before the challenge date, so the "what happened next" reveal is already history. Anyone can recompute today's asset and window from the date alone — we cannot pick a flattering chart after seeing who signed up.
+
+### 2. The run
+
+- $1,000 of virtual capital, no leverage, no order book.
+- You are either **in cash** or **long** the asset. Nothing else.
+- One trading day per second, 90 days in 90 seconds.
+- 10 bps fee on every switch.
+- The asset is hidden until the run ends.
+
+### 3. The score (0–100)
+
+Three references are computed from the same tape:
+
+| Reference | Meaning |
+|---|---|
+| **Hold** | $1,000 bought at the first close, held to the last |
+| **Oracle** | Best possible cash/long switching with full foresight, same fees |
+| **You** | Your actual equity after your switches |
+
+```
+capture = (yourEquity − holdEquity) / (oracleEquity − holdEquity)
+score   = 50 + 45 × clamp(capture, −1, 1)
+```
+
+Matching buy & hold lands at 50. Matching the oracle lands at 95. Losing to holding goes below 50, down to 0. The score measures **how much of the available opportunity you captured**, so a violent tape and a quiet tape are scored on the same scale.
+
+### 4. The rating and the tiers
+
+Ratings start at 1000 and move slowly, with three runs of prior belief that you are average:
+
+```
+rating = 1000 + 400 × Σ((score − 50) / 50) / (n + 3)
+```
+
+Only your best run of each day counts, so grinding cannot inflate you. Rarity requires both rating **and** volume:
+
+| Tier | Rating | Runs |
+|---|---|---|
+| Common | — | 0 |
+| Uncommon | 1030+ | 3 |
+| Rare | 1080+ | 8 |
+| Epic | 1140+ | 18 |
+| Legendary | 1210+ | 40 |
+| God Tier | 1290+ | 80 |
+
+One lucky run cannot buy you a tier. That is the whole point.
+
+### 5. The anchor
+
+When a run is scored, we build a canonical payload — date, handle, asset, every decision, equity, score — hash it with SHA-256, and write the hash into a Solana memo instruction:
+
+```
+rewind:v1:<date>:<sha256(payload)>
+```
+
+The transaction timestamps the hash and makes it immutable. It does not store your data, only the fingerprint. Any third party can recompute the hash from the public payload and compare it to the chain — no account, no permission, no trust in us.
+
+## Why Solana
+
+Anchoring is a trivial transaction, so it has to be cheap enough to do **on every run for every player**, and fast enough to happen inside the request that scores the run. Solana settles a memo in about a second for a fraction of a cent. The same chain is where the credential goes next: an NFT card whose rarity derives from the rating, and USDC prize pools for sponsored seasons.
+
+## Why Coingecko
+
+The game is about the long tail. Anyone can replay Bitcoin. Rewind's rotation spans layer ones, layer twos, DeFi, memes, AI tokens, infrastructure and tokenised real-world assets — the assets that actually move on Solana, not just the top ten on a screen.
+
+Prices come from the Coingecko API and are cached at challenge creation. The game reads history, not a live feed, so the tape is identical for every player and the marginal cost of a player is close to zero.
+
+## Stack
+
+- Next.js 15 (App Router) + React 19 + TypeScript
+- No UI framework — hand-written CSS, one canvas chart renderer
+- Data: JSON fixtures prefetched from the Coingecko API
+- Storage: a single JSON file with a serialised read-modify-write (fine for an MVP; Postgres is the obvious next step)
+- Solana: `@solana/web3.js`, memo instruction
+
+## Run it locally
+
+```bash
+pnpm install
+
+# Pull market history from Coingecko (public API, 365 days)
+pnpm fetch
+
+# Optional: a signer for onchain anchoring (devnet)
+pnpm keypair        # writes SOLANA_SECRET_KEY to .env.local
+# then fund the printed address at https://faucet.solana.com
+
+pnpm dev            # http://localhost:4317
+```
+
+Without `COINGECKO_API_KEY` the fetch uses the public API and 365 days of daily closes. With a pro key it requests full history (`days=max`).
+
+### Seeding demo players
+
+```bash
+pnpm demo:seed      # 8 players, 14 days of history
+```
+
+## Project structure
+
+```
+app/
+  page.tsx            landing + today's challenge
+  play/               the 90-second run
+  r/[id]/             result, reveal, credential
+  p/[handle]/         public profile
+  leaderboard/        daily and all-time boards
+  proof/[id]/         hash, anchor, verification
+  how/                scoring, fairness, anchor
+  about/              why Solana, why Coingecko
+  api/                challenge, run submit, leaderboard
+lib/
+  seed.ts             deterministic daily seed + canonical hashing
+  engine.ts           replay, oracle, capture score, rating, tiers
+  data.ts             dataset loading, challenge building
+  runs.ts             submit, rating aggregation, leaderboards
+  solana.ts           memo anchoring
+  store.ts            JSON store with a write queue
+components/
+  Game.tsx            the run loop
+  PriceChart.tsx      canvas renderer (candles, markers, future)
+  CredentialCard.tsx  the shareable credential
+scripts/
+  fetch-history.mjs   CoinGecko prefetch
+  seed-demo.mjs       demo players
+  gen-keypair.mjs     devnet signer
+```
+
+## What's next
+
+- **NFT credentials** — the card as a compressed NFT whose rarity is derived from the rating.
+- **Sponsored seasons** — a project sponsors the day, funds the prize pool, gets its asset featured.
+- **Talent layer** — prop firms and copy-trading platforms pay for access to verified traders, with the player's consent.
+- **More history** — full 13-year archive per asset with a pro key, so the daily seed can draw from any market cycle.
+
+## Attribution
+
+All price data is provided by the [Coingecko API](https://www.coingecko.com/en/api). Every screen that displays a price carries the "Data by Coingecko API" attribution.
+
+## Licence
+
+MIT
