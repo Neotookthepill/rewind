@@ -57,22 +57,42 @@ const MATERIALS: Record<CardTierKey, Material> = {
   god: {
     n: "06", name: "God Tier", sub: "The One", tags: "Transcendent · Impossible · Legendary",
     ink: "#f4f0ff", edge: "rgba(180,140,255,.8)", accent: "#b48cff", light: false,
-    bg: "radial-gradient(70% 60% at 12% 0%, #2a1b52 0%, transparent 60%), radial-gradient(60% 60% at 92% 15%, #4a1030 0%, transparent 55%), radial-gradient(130% 110% at 50% 120%, #1a1030 0%, transparent 60%), linear-gradient(160deg, #07060c, #030308 75%)",
+    bg: "radial-gradient(65% 55% at 14% 0%, #1d1240 0%, transparent 58%), radial-gradient(55% 55% at 90% 12%, #35101f 0%, transparent 52%), radial-gradient(120% 100% at 50% 118%, #120c22 0%, transparent 58%), linear-gradient(160deg, #050409, #020206 78%)",
     foil: "rgba(210,170,255,.7)", foilOpacity: 0.9, noise: 0.35,
   },
 };
 
-function Spark({ points, color }: { points: number[]; color: string }) {
-  if (points.length < 2) return null;
-  const min = Math.min(...points);
-  const max = Math.max(...points);
+function Candles({ prices, up }: { prices: number[]; up: boolean }) {
+  if (prices.length < 3) return null;
+  const count = Math.min(16, prices.length - 1);
+  const step = Math.max(1, Math.floor((prices.length - 1) / count));
+  const bars: { o: number; c: number; h: number; l: number }[] = [];
+  for (let i = 0; i < prices.length - 1; i += step) {
+    const o = prices[i];
+    const c = prices[i + 1];
+    const spread = Math.abs(c - o) * 0.6 || Math.max(o, c) * 0.004;
+    bars.push({ o, c, h: Math.max(o, c) + spread, l: Math.min(o, c) - spread });
+  }
+  const min = Math.min(...bars.map((b) => b.l));
+  const max = Math.max(...bars.map((b) => b.h));
   const span = max - min || 1;
-  const d = points
-    .map((p, i) => `${(i / (points.length - 1)) * 72},${28 - ((p - min) / span) * 24}`)
-    .join(" ");
+  const y = (v: number) => 30 - ((v - min) / span) * 28;
+  const w = 72 / bars.length;
   return (
-    <svg viewBox="0 0 72 30" className="h-8 w-[72px]" aria-hidden>
-      <polyline points={d} fill="none" stroke={color} strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" />
+    <svg viewBox="0 0 72 32" className="h-10 w-[92px]" aria-hidden>
+      {bars.map((b, i) => {
+        const rising = b.c >= b.o;
+        const color = rising ? "#3f9d68" : "#c2261b";
+        const x = i * w + w * 0.5;
+        const top = Math.min(y(b.o), y(b.c));
+        const height = Math.max(1.2, Math.abs(y(b.o) - y(b.c)));
+        return (
+          <g key={i}>
+            <line x1={x} x2={x} y1={y(b.h)} y2={y(b.l)} stroke={color} strokeWidth="0.7" opacity="0.7" />
+            <rect x={x - w * 0.3} y={top} width={w * 0.6} height={height} fill={color} />
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -156,7 +176,12 @@ export function TradingCard({
       <div className="tcard__edge" />
 
       <div className="tcard__content">
-        <div className="flex items-start justify-between font-mono text-[9px] uppercase tracking-[0.2em] opacity-80">
+        {/* ghost wordmark, like the reference */}
+        <div className="tcard__ghost" aria-hidden>
+          REWIND
+        </div>
+
+        <div className="relative flex items-start justify-between font-mono text-[9px] uppercase tracking-[0.2em] opacity-80">
           <span>{m.n}</span>
           <span className="text-right">
             {m.name}
@@ -164,41 +189,54 @@ export function TradingCard({
             <span className="opacity-60">{m.sub}</span>
           </span>
         </div>
-        <div className="mt-1 font-mono text-[8px] uppercase tracking-[0.18em] opacity-55">{m.tags}</div>
+        <div className="relative mt-1 font-mono text-[8px] uppercase tracking-[0.18em] opacity-55">{m.tags}</div>
 
-        <div className="mt-5 flex flex-col items-center">
-          <div className="tcard__avatar grid h-14 w-14 place-items-center rounded-full border font-serif text-[20px]">
-            {handle.slice(0, 1).toUpperCase()}
+        <div className="relative mt-4 flex flex-col items-center">
+          <div className="tcard__avatar">
+            <svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden>
+              <defs>
+                <linearGradient id={`av-${m.n}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="rgba(255,255,255,0.22)" />
+                  <stop offset="100%" stopColor="rgba(0,0,0,0.35)" />
+                </linearGradient>
+              </defs>
+              <rect width="40" height="40" fill={`url(#av-${m.n})`} />
+              <circle cx="20" cy="15.5" r="6.2" fill="currentColor" opacity="0.85" />
+              <path d="M6.5 40c1.6-8.2 7-12.4 13.5-12.4S32 31.8 33.5 40Z" fill="currentColor" opacity="0.85" />
+            </svg>
           </div>
-          <div className="mt-2.5 flex items-center gap-1.5 font-sans text-[14px] font-semibold">
+          <div className="mt-2 flex items-center gap-1.5 font-sans text-[14px] font-semibold">
             @{handle}
             <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden>
               <circle cx="6" cy="6" r="5.2" fill={m.accent} opacity="0.9" />
               <path d="M3.6 6.1l1.6 1.6 3.2-3.4" stroke={m.light ? "#f2ede3" : "#0b0b0c"} strokeWidth="1.3" fill="none" />
             </svg>
           </div>
-          <div className="mt-3.5 font-mono text-[8px] uppercase tracking-[0.22em] opacity-60">Rank score</div>
-          <div className="tcard__score font-mono text-[32px] leading-none tracking-tight">{Math.round(rating)}</div>
+          <div className="mt-3 font-mono text-[7.5px] uppercase tracking-[0.22em] opacity-60">Rank score</div>
+          <div className="tcard__score font-mono text-[30px] leading-none tracking-tight">{Math.round(rating)}</div>
         </div>
 
         {run ? (
-          <div className="tcard__call mt-4 rounded-xl border p-3">
+          <div className="tcard__call relative mt-4 rounded-lg p-2.5">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] font-semibold">{run.symbol}</span>
-              <span className="rounded px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-widest" style={{ background: up ? "#2f7d52" : "#a3271f", color: "#fff" }}>
+              <span className="font-mono text-[10.5px] font-semibold">{run.symbol}</span>
+              <span
+                className="rounded px-1.5 py-0.5 font-mono text-[7.5px] uppercase tracking-widest"
+                style={{ background: up ? "#2f7d52" : "#a3271f", color: "#fff" }}
+              >
                 {run.side}
               </span>
             </div>
-            <div className="mt-2 flex items-end justify-between">
+            <div className="mt-1.5 flex items-end justify-between gap-2">
               <div>
-                <div className="font-mono text-[7px] uppercase tracking-[0.18em] opacity-55">Entry</div>
-                <div className="font-mono text-[10.5px]">{run.entry}</div>
-                <div className="mt-1 font-mono text-[7px] uppercase tracking-[0.18em] opacity-55">Exit</div>
-                <div className="font-mono text-[10.5px]">{run.exit}</div>
+                <div className="font-mono text-[6.5px] uppercase tracking-[0.18em] opacity-55">Entry</div>
+                <div className="font-mono text-[10px]">{run.entry}</div>
+                <div className="mt-0.5 font-mono text-[6.5px] uppercase tracking-[0.18em] opacity-55">Exit</div>
+                <div className="font-mono text-[10px]">{run.exit}</div>
               </div>
-              <div className="text-right">
-                <Spark points={run.prices} color={up ? "#3f9d68" : "#c2261b"} />
-                <div className="font-mono text-[12px]" style={{ color: up ? "#2f7d52" : "#c2261b" }}>
+              <div className="flex flex-col items-end">
+                <Candles prices={run.prices} up={up} />
+                <div className="font-mono text-[11.5px]" style={{ color: up ? "#2f7d52" : "#c2261b" }}>
                   {up ? "+" : ""}
                   {(run.alpha * 100).toFixed(1)}%
                 </div>
@@ -206,29 +244,28 @@ export function TradingCard({
             </div>
           </div>
         ) : (
-          <div className="tcard__call mt-4 rounded-xl border p-4 text-center font-mono text-[9px] uppercase tracking-[0.18em] opacity-50">
+          <div className="tcard__call relative mt-4 rounded-lg p-4 text-center font-mono text-[9px] uppercase tracking-[0.18em] opacity-50">
             no run yet
           </div>
         )}
 
-        <div className="mt-3.5 grid grid-cols-3 gap-2 text-center">
+        <div className="tcard__stats relative mt-3 grid grid-cols-3">
           {[
             ["Accuracy", accuracyLabel],
             ["Runs", String(runs)],
             ["Streak", `${streak}d`],
           ].map(([label, value]) => (
-            <div key={label}>
-              <div className="font-mono text-[12.5px]">{value}</div>
-              <div className="font-mono text-[7px] uppercase tracking-[0.18em] opacity-55">{label}</div>
+            <div key={label} className="py-1.5 text-center">
+              <div className="font-mono text-[12px]">{value}</div>
+              <div className="font-mono text-[6.5px] uppercase tracking-[0.18em] opacity-55">{label}</div>
             </div>
           ))}
         </div>
 
-        <div className="mt-3.5 flex items-end justify-between">
+        <div className="relative mt-3 flex items-end justify-between">
+          <div className="font-mono text-[9px] opacity-55">{m.n}</div>
           <div className="tcard__barcode h-4 w-20" />
-          <div className="font-mono text-[8.5px] opacity-50">
-            {m.n} / 06{rank ? ` · #${rank}` : ""}
-          </div>
+          <div className="font-serif text-[13px] italic opacity-70">R</div>
         </div>
       </div>
     </div>
