@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { Mark } from "./Mark";
 
 export function Nav() {
   return (
     <header className="nav">
       <div className="wrap nav-inner">
         <Link href="/" className="brand">
-          <span className="brand-mark">◀◀</span>
+          <span className="brand-mark">
+            <Mark size={26} />
+          </span>
           <span>REWIND</span>
         </Link>
 
