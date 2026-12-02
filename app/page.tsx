@@ -4,7 +4,7 @@ import { getLeaderboard } from "@/lib/runs";
 import { dayLabel, dateLabel } from "@/lib/format";
 import { utcToday } from "@/lib/seed";
 import { Countdown } from "@/components/Countdown";
-import { HeroTape } from "@/components/HeroTape";
+import { HeroPaper } from "@/components/hero-paper";
 import { EraMarquee } from "@/components/EraMarquee";
 import { Reveal } from "@/components/Reveal";
 import { Tilt } from "@/components/Tilt";
@@ -27,120 +27,25 @@ export default async function Home() {
 
   return (
     <>
-      <section className="hero-shell">
-        <HeroTape />
-        <div className="hero-grain" aria-hidden />
-
-        <div className="wrap">
-          <div className="hero-head">
-            <div className="eyebrow">Daily · Verifiable · Onchain</div>
-            <h1 className="display">
-              Prove you can trade.
-              <br />
-              Risk <em>nothing</em>.
-            </h1>
-          </div>
-
-          <div className="hero-lower">
-            <div className="hero-copy">
-              <p className="lead">
-                One run a day on real market history — the same tape for everyone, the asset hidden
-                until the end. 90 seconds, zero dollars at risk, one score you can&apos;t edit.
-              </p>
-              <div className="hero-actions">
-                <Link href="/play" className="btn btn-pill">
-                  Play today&apos;s run
-                  <span aria-hidden>→</span>
-                </Link>
-                <Link href="/how" className="btn btn-ghost">
-                  How it&apos;s scored
-                </Link>
-              </div>
-              <div className="hero-meta">
-                <span className="chip">
-                  <span className="dot" style={{ color: "var(--green)" }} /> No deposit. Ever.
-                </span>
-                <span className="chip">Same seed for everyone</span>
-                <span className="chip">Data by Coingecko API</span>
-              </div>
-            </div>
-
-            <div className="hero-stack">
-              {topCard ? (
-                <div className="mini-cred" style={{ ["--tier" as string]: topCard.tierColor }}>
-                  <div className="mini-cred-top">
-                    <span className="mini-cred-label">Live credential</span>
-                    <span className="mini-cred-tier">{topCard.tier}</span>
-                  </div>
-                  <div className="mini-cred-rating">{topCard.rating}</div>
-                  <div className="mini-cred-who">@{topCard.handle}</div>
-                  <div className="mini-cred-foot">
-                    #{topCard.rank} · {topCard.runs} runs · proof on Solana
-                  </div>
-                </div>
-              ) : null}
-
-              <Tilt className="ticket-wrap" max={4}>
-              <div className="ticket">
-                <div className="ticket-head">
-                  <div>
-                    <div className="eyebrow">Today&apos;s run</div>
-                    <div className="today-date">{dateLabel(today)}</div>
-                  </div>
-                  <span className="chip chip-lime">{built?.challenge.category ?? "—"}</span>
-                </div>
-
-                <div className="mystery">
-                  <div>
-                    <div className="mystery-name">██████ ███</div>
-                    <div className="mystery-sub">asset hidden until you finish</div>
-                  </div>
-                </div>
-
-                <div className="today-rows">
-                  <div className="row-kv">
-                    <span>Era</span>
-                    <span>{windowLabel}</span>
-                  </div>
-                  <div className="row-kv">
-                    <span>Length</span>
-                    <span>90 trading days</span>
-                  </div>
-                  <div className="row-kv">
-                    <span>Capital</span>
-                    <span>$1,000 virtual</span>
-                  </div>
-                  <div className="row-kv">
-                    <span>Players today</span>
-                    <span>{board.players}</span>
-                  </div>
-                  <div className="row-kv" style={{ borderBottom: "none" }}>
-                    <span>Resets in</span>
-                    <span>
-                      <Countdown />
-                    </span>
-                  </div>
-                </div>
-
-                <Link href="/play" className="btn btn-primary btn-wide">
-                  Start the run
-                </Link>
-                <p className="hint mt-16" style={{ textAlign: "center" }}>
-                  Drawn from the UTC date — reproducible by anyone. Best of 3 runs counts.
-                </p>
-              </div>
-              </Tilt>
-            </div>
-          </div>
-
-          <div className="hero-captions">
-            <span>[ data by Coingecko API ]</span>
-            <span>[ anchored on Solana · devnet ]</span>
-          </div>
-        </div>
-
-        <EraMarquee />
-      </section>
+      <HeroPaper
+        dateLabel={dateLabel(today)}
+        windowLabel={windowLabel}
+        category={built?.challenge.category ?? "—"}
+        players={board.players}
+        countdown={<Countdown />}
+        topCard={
+          topCard
+            ? {
+                handle: topCard.handle,
+                rating: topCard.rating,
+                tier: topCard.tier,
+                tierColor: topCard.tierColor,
+                rank: topCard.rank,
+                runs: topCard.runs,
+              }
+            : null
+        }
+      />
 
       <section className="wrap" style={{ paddingTop: 26 }}>
         <div className="steps">

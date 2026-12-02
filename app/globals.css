@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 @font-face {
   font-family: "Inter Tight";
   font-style: normal;
@@ -1478,7 +1482,7 @@ ul {
   width: 900px;
   height: 520px;
   transform: translateX(-50%);
-  background: radial-gradient(closest-side, rgba(198, 255, 61, 0.13), transparent 72%);
+  background: radial-gradient(closest-side, rgba(255, 60, 0, 0.10), transparent 72%);
   pointer-events: none;
 }
 
@@ -1849,4 +1853,162 @@ ul {
 .play-head .eyebrow,
 .result-head .eyebrow {
   letter-spacing: 0.2em;
+}
+
+/* ---------- paper theme ---------- */
+
+body.theme-paper {
+  --bg: #f2ede3;
+  --bg-soft: #ece6da;
+  --panel: #faf7f0;
+  --panel-2: #f4efe5;
+  --line: rgba(11, 11, 12, 0.12);
+  --line-strong: rgba(11, 11, 12, 0.26);
+  --text: #0b0b0c;
+  --muted: #57514a;
+  --dim: #857e73;
+  --lime: #ff3c00;
+  --lime-dim: rgba(255, 60, 0, 0.08);
+  --green: #0f7a4a;
+  --red: #c2261b;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(900px 500px at 12% -10%, rgba(255, 60, 0, 0.05), transparent 60%),
+    linear-gradient(to bottom, rgba(11, 11, 12, 0.028) 1px, transparent 1px);
+  background-size: auto, 100% 64px;
+}
+
+body.theme-paper .steps {
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+body.theme-paper .step {
+  border-color: var(--line);
+}
+
+body.theme-paper .step-arrow {
+  background: var(--bg);
+}
+
+body.theme-paper .card {
+  background: var(--panel);
+  box-shadow: 0 1px 0 rgba(11, 11, 12, 0.04);
+}
+
+body.theme-paper .stats-strip,
+body.theme-paper .metrics {
+  background: var(--line);
+  border-color: var(--line);
+}
+
+body.theme-paper .stats-strip > div,
+body.theme-paper .metrics > div {
+  background: var(--panel);
+}
+
+body.theme-paper .code {
+  background: #efe9dd;
+  color: #4a453d;
+  border-color: var(--line);
+}
+
+body.theme-paper .chart-box {
+  background-color: var(--panel);
+  background-image:
+    radial-gradient(rgba(11, 11, 12, 0.07) 1px, transparent 1px),
+    linear-gradient(180deg, #f7f2e7, #f2ede3);
+  background-size: 22px 22px, 100% 100%;
+}
+
+body.theme-paper .table tr:hover td {
+  background: rgba(11, 11, 12, 0.03);
+}
+
+body.theme-paper .nav {
+  background: color-mix(in srgb, #f2ede3 82%, transparent);
+}
+
+body.theme-paper .attrib {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+body.theme-paper .btn-primary {
+  background: var(--ink, #0b0b0c);
+  color: #f2ede3;
+}
+
+body.theme-paper .btn-primary:hover {
+  background: #ff3c00;
+}
+
+body.theme-paper .btn-ghost:hover {
+  background: rgba(11, 11, 12, 0.05);
+}
+
+body.theme-paper .mobile-cta {
+  background: linear-gradient(to top, rgba(242, 237, 227, 0.98), rgba(242, 237, 227, 0.86));
+  border-top: 1px solid var(--line);
+}
+
+body.theme-paper .cred {
+  background: #faf7f0;
+  border-color: var(--line-strong);
+}
+
+body.theme-paper .cred::after {
+  display: none;
+}
+
+body.theme-paper .overlay {
+  background: rgba(242, 237, 227, 0.72);
+}
+
+body.theme-paper .overlay-card {
+  background: #faf7f0;
+  border-color: var(--line-strong);
+  box-shadow: 0 30px 80px rgba(11, 11, 12, 0.16);
+}
+
+body.theme-paper .hero-grain {
+  display: none;
+}
+
+/* paper scrim under the hero copy so the tape never cuts the text */
+.hero-copy-scrim::before {
+  content: "";
+  position: absolute;
+  inset: -40px -40px -40px -60px;
+  background: radial-gradient(closest-side, #f2ede3 55%, rgba(242, 237, 227, 0) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+body.theme-paper .pos-toggle {
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+body.theme-paper .pos-toggle button.active-out {
+  background: rgba(11, 11, 12, 0.88);
+  color: var(--paper, #f2ede3);
+  border-color: transparent;
+}
+
+body.theme-paper .pos-toggle button.active-in {
+  background: var(--green);
+  border-color: transparent;
+  color: #f6f2e9;
+}
+
+body.theme-paper .progress {
+  background: rgba(11, 11, 12, 0.1);
+}
+
+body.theme-paper .progress > div {
+  background: var(--lime);
+}
+
+body.theme-paper .cred-tier {
+  color: inherit;
 }

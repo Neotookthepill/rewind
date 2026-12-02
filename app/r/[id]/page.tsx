@@ -93,6 +93,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
               <span className="eyebrow">Dashed = the next 30 days</span>
             </div>
             <PriceChart
+              theme="paper"
               candles={candles}
               progress={Math.max(0, candles.length - 1)}
               markers={markers}

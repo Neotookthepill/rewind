@@ -105,12 +105,12 @@ export type Tier = {
 };
 
 export const TIERS: Tier[] = [
-  { key: "god", label: "God Tier", minRating: 1_290, minRuns: 80, color: "#FFD84D" },
-  { key: "legendary", label: "Legendary", minRating: 1_210, minRuns: 40, color: "#C8FF3D" },
-  { key: "epic", label: "Epic", minRating: 1_140, minRuns: 18, color: "#B07CFF" },
-  { key: "rare", label: "Rare", minRating: 1_080, minRuns: 8, color: "#4DA3FF" },
-  { key: "uncommon", label: "Uncommon", minRating: 1_030, minRuns: 3, color: "#3DDC97" },
-  { key: "common", label: "Common", minRating: 0, minRuns: 0, color: "#8A93A6" },
+  { key: "god", label: "God Tier", minRating: 1_290, minRuns: 80, color: "#8f1d1d" },
+  { key: "legendary", label: "Legendary", minRating: 1_210, minRuns: 40, color: "#a4510b" },
+  { key: "epic", label: "Epic", minRating: 1_140, minRuns: 18, color: "#63458f" },
+  { key: "rare", label: "Rare", minRating: 1_080, minRuns: 8, color: "#2c5c86" },
+  { key: "uncommon", label: "Uncommon", minRating: 1_030, minRuns: 3, color: "#3c6f52" },
+  { key: "common", label: "Common", minRating: 0, minRuns: 0, color: "#7c756a" },
 ];
 
 export function tierFor(rating: number, runs: number): Tier {

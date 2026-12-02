@@ -171,7 +171,7 @@ export function Game({ challenge }: { challenge: GameChallenge }) {
 
       <div className="play-body">
         <div className="chart-box" style={{ minHeight: 440 }}>
-          <PriceChart candles={challenge.candles} progress={cursor - 1} markers={markers} height={440} />
+          <PriceChart theme="paper" candles={challenge.candles} progress={cursor - 1} markers={markers} height={440} />
           {phase === "intro" && <div className="chart-scan" aria-hidden />}
 
           {phase !== "running" && (
@@ -226,7 +226,7 @@ export function Game({ challenge }: { challenge: GameChallenge }) {
                         height: 42,
                         borderRadius: 9,
                         border: `1px solid ${touched ? "var(--red)" : "var(--line-strong)"}`,
-                        background: "#0a0c11",
+                        background: "var(--panel)",
                         color: "var(--text)",
                         padding: "0 12px",
                         fontFamily: "var(--mono)",

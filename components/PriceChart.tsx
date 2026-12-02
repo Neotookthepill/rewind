@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 export type Marker = { index: number; type: "in" | "out" };
 
 type Props = {
+  theme?: "dark" | "paper";
   candles: number[];
   progress: number;
   markers?: Marker[];
@@ -31,6 +32,7 @@ export function fmtPrice(p: number): string {
 }
 
 export function PriceChart({
+  theme = "dark",
   candles,
   progress,
   markers = [],
@@ -45,6 +47,29 @@ export function PriceChart({
   const dataRef = useRef({ candles, future, markers, progress, showDot });
 
   dataRef.current = { candles, future, markers, progress, showDot };
+
+  const P =
+    theme === "paper"
+      ? {
+          grid: "rgba(11,11,12,0.07)",
+          text: "#857e73",
+          base: "rgba(11,11,12,0.18)",
+          up: "#0f7a4a",
+          down: "#c2261b",
+          area: ["rgba(15,122,74,0.10)", "rgba(15,122,74,0)"],
+          future: "rgba(11,11,12,0.28)",
+          markerOut: "rgba(11,11,12,0.35)",
+        }
+      : {
+          grid: "rgba(255,255,255,0.05)",
+          text: "#5b6274",
+          base: "rgba(255,255,255,0.16)",
+          up: "#c6ff3d",
+          down: "#ff5d6c",
+          area: ["rgba(198,255,61,0.16)", "rgba(198,255,61,0)"],
+          future: "rgba(255,255,255,0.28)",
+          markerOut: "rgba(255,255,255,0.5)",
+        };
 
   const draw = (p: number) => {
     const canvas = canvasRef.current;
@@ -102,13 +127,13 @@ export function PriceChart({
     for (let g = 0; g <= 4; g++) {
       const value = min + ((max - min) * g) / 4;
       const gy = y(value);
-      ctx.strokeStyle = GRID;
+      ctx.strokeStyle = P.grid;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(padL, gy + 0.5);
       ctx.lineTo(padL + plotW, gy + 0.5);
       ctx.stroke();
-      ctx.fillStyle = TEXT;
+      ctx.fillStyle = P.text;
       ctx.fillText(fmtPrice(value), padL + plotW + 10, gy);
     }
 
@@ -116,7 +141,7 @@ export function PriceChart({
     const baseY = y(prices[0]);
     ctx.save();
     ctx.setLineDash([4, 5]);
-    ctx.strokeStyle = "rgba(255,255,255,0.16)";
+    ctx.strokeStyle = P.base;
     ctx.beginPath();
     ctx.moveTo(padL, baseY);
     ctx.lineTo(padL + plotW, baseY);
@@ -138,8 +163,8 @@ export function PriceChart({
     if (points.length > 1) {
       // area
       const area = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-      area.addColorStop(0, "rgba(198,255,61,0.16)");
-      area.addColorStop(1, "rgba(198,255,61,0)");
+      area.addColorStop(0, P.area[0]);
+      area.addColorStop(1, P.area[1]);
       ctx.beginPath();
       ctx.moveTo(points[0].px, padT + plotH);
       for (const pt of points) ctx.lineTo(pt.px, pt.py);
@@ -151,8 +176,8 @@ export function PriceChart({
       // line
       const rising = all[Math.min(lastIdx, n - 1)] >= prices[0];
       const grad = ctx.createLinearGradient(padL, 0, padL + plotW, 0);
-      grad.addColorStop(0, rising ? "rgba(198,255,61,0.55)" : "rgba(255,93,108,0.55)");
-      grad.addColorStop(1, rising ? LIME : RED);
+      grad.addColorStop(0, rising ? (theme === "paper" ? "rgba(15,122,74,0.35)" : "rgba(198,255,61,0.55)") : (theme === "paper" ? "rgba(194,38,27,0.35)" : "rgba(255,93,108,0.55)"));
+      grad.addColorStop(1, rising ? P.up : P.down);
 
       ctx.beginPath();
       ctx.moveTo(points[0].px, points[0].py);
@@ -161,7 +186,7 @@ export function PriceChart({
       ctx.lineWidth = 2;
       ctx.lineJoin = "round";
       ctx.lineCap = "round";
-      ctx.shadowColor = rising ? "rgba(198,255,61,0.35)" : "rgba(255,93,108,0.3)";
+      ctx.shadowColor = rising ? "rgba(120,180,120,0.18)" : "rgba(194,38,27,0.18)";
       ctx.shadowBlur = 14;
       ctx.stroke();
       ctx.shadowBlur = 0;
@@ -172,7 +197,7 @@ export function PriceChart({
         ctx.moveTo(x(prices.length - 1), y(prices[prices.length - 1]));
         for (let i = 0; i < fut.length; i++) ctx.lineTo(x(prices.length + i), y(fut[i]));
         ctx.setLineDash([3, 4]);
-        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.strokeStyle = P.future;
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.setLineDash([]);
@@ -185,7 +210,7 @@ export function PriceChart({
         const py = y(all[marker.index]);
         ctx.beginPath();
         ctx.arc(px, py, 2.6, 0, Math.PI * 2);
-        ctx.fillStyle = marker.type === "in" ? GREEN : "rgba(255,255,255,0.5)";
+        ctx.fillStyle = marker.type === "in" ? P.up : P.markerOut;
         ctx.fill();
       }
     }
@@ -194,10 +219,10 @@ export function PriceChart({
     if (dot && points.length) {
       const last = points[points.length - 1];
       const rising = all[Math.min(lastIdx, n - 1)] >= prices[0];
-      const color = rising ? LIME : RED;
+      const color = rising ? P.up : P.down;
       ctx.beginPath();
       ctx.arc(last.px, last.py, 9, 0, Math.PI * 2);
-      ctx.fillStyle = rising ? "rgba(198,255,61,0.14)" : "rgba(255,93,108,0.14)";
+      ctx.fillStyle = rising ? (theme === "paper" ? "rgba(15,122,74,0.12)" : "rgba(198,255,61,0.14)") : "rgba(194,38,27,0.12)";
       ctx.fill();
       ctx.beginPath();
       ctx.arc(last.px, last.py, 3.2, 0, Math.PI * 2);
