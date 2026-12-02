@@ -6,7 +6,7 @@ import { ratingFor } from "@/lib/engine";
 import { dayLabel, pct, shortHash } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
 import { PriceChart } from "@/components/PriceChart";
-import { CredentialCard } from "@/components/CredentialCard";
+import { TradingCard } from "@/components/trading-card";
 import { CopyButton } from "@/components/CopyButton";
 import { Footer } from "@/components/Footer";
 
@@ -42,6 +42,17 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
       return value !== prev ? { index: index + 1, type: value === 1 ? "in" : "out" } : null;
     })
     .filter(Boolean) as { index: number; type: "in" | "out" }[];
+
+  const fmtPrice = (p: number) =>
+    p >= 1000 ? p.toLocaleString("en-US", { maximumFractionDigits: 0 }) : p >= 1 ? p.toFixed(2) : p.toPrecision(3);
+  const prices =
+    candles.length > 24
+      ? candles.filter((_, i) => i % Math.ceil(candles.length / 24) === 0)
+      : candles;
+  const longCount = run.decisions.filter((d) => d === 1).length;
+  const side: "LONG" | "CASH" = longCount > run.decisions.length / 2 ? "LONG" : "CASH";
+  const wins = allRuns.filter((r) => r.alpha > 0).length;
+  const accuracy = allRuns.length > 0 ? (wins / allRuns.length) * 100 : undefined;
 
   const shareText = encodeURIComponent(
     `Scored ${run.score.toFixed(0)}/100 on today's Rewind run — ${pct(run.alpha)} vs buy & hold on ${symbol}. 90 days, 90 seconds, zero dollars at risk.`,
@@ -162,16 +173,28 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         </div>
 
         <div className="stack-16">
-          <CredentialCard
+          <TradingCard
             handle={run.handle}
             rating={ratingAfter}
-            tier={profile?.tier ?? { label: "Common", color: "#8A93A6" }}
-            metricLabel="RUN SCORE"
-            metricValue={run.score.toFixed(1)}
+            tierKey={(profile?.tier.key ?? "common") as
+              | "common"
+              | "uncommon"
+              | "rare"
+              | "epic"
+              | "legendary"
+              | "god"}
+            rank={profile?.rank}
+            accuracy={accuracy}
             runs={allRuns.length}
             streak={profile?.streak ?? 0}
-            hash={run.hash}
-            date={run.date}
+            run={{
+              symbol: run.symbol,
+              side,
+              entry: candles.length ? fmtPrice(candles[0]) : "—",
+              exit: candles.length ? fmtPrice(candles[candles.length - 1]) : "—",
+              alpha: run.alpha,
+              prices,
+            }}
           />
 
           <div className="card card-pad">

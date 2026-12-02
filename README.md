@@ -102,6 +102,31 @@ The game is about the long tail. Anyone can replay Bitcoin. Rewind's rotation sp
 
 Prices come from the Coingecko API and are cached at challenge creation. The game reads history, not a live feed, so the tape is identical for every player and the marginal cost of a player is close to zero.
 
+## How Coingecko API is used
+
+Every number in the product comes from Coingecko.
+
+| Endpoint | What it powers |
+|---|---|
+| `GET /coins/{id}/market_chart?vs_currency=usd&days=max` | Daily closes for the whole rotation (35 assets, up to 4,968 points each). The 90-candle run, the oracle, the score and the "what happened next" panel are all computed from this series. |
+| `GET /coins/markets?vs_currency=usd&ids=…` | Name, ticker, logo and market-cap rank shown at the reveal and on the profile history. |
+
+The pipeline (`scripts/fetch-history.mjs`) pulls the series once, caches it in `data/history/*.json`, and the game reads from the cache. That is deliberate: the challenge is history, not a live feed, so the tape is identical for every player and the cost per player is zero. It also means the whole app runs offline once fetched — a judge can clone the repo and play without a key.
+
+With an Analyst key the script requests `days=max`; without one it falls back to the public API and 365 days. Data is attributed on every screen that displays it ("Data by Coingecko API"), on the credential card, and in the footer.
+
+## How Solana is used
+
+Each finished run is reduced to a canonical payload — date, handle, asset, the full decision sequence, equity, score — hashed with SHA-256, and written into a **memo instruction** on Solana:
+
+```
+rewind:v1:<date>:<sha256(payload)>
+```
+
+The transaction timestamps the hash and orders it immutably. The `/proof/[id]` page shows the exact canonical bytes, the hash, the signature and a snippet to recompute it. A third party can verify a run without trusting the database, and the payload does not contain any personal data beyond the handle.
+
+Why Solana specifically: anchoring has to be cheap enough to run for **every run of every player** and fast enough to happen inside the request that scores it. A memo costs a fraction of a cent and confirms in about a second. The signer is a devnet keypair; `pnpm keypair` generates one and prints the address to fund at https://faucet.solana.com.
+
 ## Stack
 
 - Next.js 15 (App Router) + React 19 + TypeScript
