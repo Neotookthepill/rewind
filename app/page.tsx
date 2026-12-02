@@ -18,6 +18,8 @@ export default async function Home() {
   const stats = datasetStats();
   const board = await getLeaderboard("day", today);
   const dayRows = board.scope === "day" ? board.rows : [];
+  const allBoard = await getLeaderboard("all", today);
+  const topCard = allBoard.scope === "all" && allBoard.rows.length > 0 ? allBoard.rows[0] : null;
 
   const windowLabel = built
     ? `${dayLabel(built.challenge.windowStart)} → ${dayLabel(built.challenge.windowEnd)}`
@@ -63,7 +65,22 @@ export default async function Home() {
               </div>
             </div>
 
-            <Tilt className="ticket-wrap" max={4}>
+            <div className="hero-stack">
+              {topCard ? (
+                <div className="mini-cred" style={{ ["--tier" as string]: topCard.tierColor }}>
+                  <div className="mini-cred-top">
+                    <span className="mini-cred-label">Live credential</span>
+                    <span className="mini-cred-tier">{topCard.tier}</span>
+                  </div>
+                  <div className="mini-cred-rating">{topCard.rating}</div>
+                  <div className="mini-cred-who">@{topCard.handle}</div>
+                  <div className="mini-cred-foot">
+                    #{topCard.rank} · {topCard.runs} runs · proof on Solana
+                  </div>
+                </div>
+              ) : null}
+
+              <Tilt className="ticket-wrap" max={4}>
               <div className="ticket">
                 <div className="ticket-head">
                   <div>
@@ -112,7 +129,13 @@ export default async function Home() {
                   Drawn from the UTC date — reproducible by anyone. Best of 3 runs counts.
                 </p>
               </div>
-            </Tilt>
+              </Tilt>
+            </div>
+          </div>
+
+          <div className="hero-captions">
+            <span>[ data by Coingecko API ]</span>
+            <span>[ anchored on Solana · devnet ]</span>
           </div>
         </div>
 
