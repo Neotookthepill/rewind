@@ -5,6 +5,8 @@ import seed from "@/data/db.seed.json";
 
 const READ_ONLY_HOST =
   Boolean(process.env.NETLIFY) || Boolean(process.env.VERCEL) || Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
+/** Netlify only injects this when the Blobs runtime is actually wired up. */
+const HAS_BLOBS = Boolean(process.env.NETLIFY_BLOBS_CONTEXT);
 const RUNTIME_DIR = READ_ONLY_HOST ? "/tmp" : path.join(process.cwd(), "data");
 const DB_PATH = path.join(RUNTIME_DIR, "db.json");
 const SEED_PATH = path.join(process.cwd(), "data", "db.seed.json");
@@ -29,28 +31,52 @@ let queue: Promise<unknown> = Promise.resolve();
 type BlobStore = { get: (k: string, o: { type: "json" }) => Promise<unknown>; setJSON: (k: string, v: unknown) => Promise<void> };
 
 let blobStorePromise: Promise<BlobStore | null> | null = null;
+let blobsBroken = false;
+
+const TIMEOUT = Symbol("timeout");
+
+/** Never let a storage backend hang a request: fail fast and fall back. */
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | typeof TIMEOUT> {
+  return Promise.race<T | typeof TIMEOUT>([
+    p.catch(() => TIMEOUT),
+    new Promise<typeof TIMEOUT>((resolve) => setTimeout(() => resolve(TIMEOUT), ms)),
+  ]);
+}
 
 async function blobs(): Promise<BlobStore | null> {
-  if (!READ_ONLY_HOST) return null;
+  if (!HAS_BLOBS || blobsBroken) return null;
   if (!blobStorePromise) {
-    blobStorePromise = import("@netlify/blobs")
-      .then((mod) => mod.getStore({ name: BLOB_STORE, consistency: "strong" }) as unknown as BlobStore)
-      .catch(() => null);
+    blobStorePromise = withTimeout(
+      import("@netlify/blobs").then(
+        (mod) => mod.getStore({ name: BLOB_STORE, consistency: "strong" }) as unknown as BlobStore,
+      ),
+      2000,
+    );
   }
-  return blobStorePromise;
+  const store = await blobStorePromise;
+  if (!store || store === TIMEOUT) {
+    blobsBroken = true;
+    blobStorePromise = null;
+    return null;
+  }
+  return store as BlobStore;
 }
 
 export async function readDB(): Promise<DB> {
   const store = await blobs();
   if (store) {
-    try {
-      const data = (await store.get(BLOB_KEY, { type: "json" })) as Partial<DB> | null;
-      if (data) return normalize(data);
+    const data = await withTimeout(
+      store.get(BLOB_KEY, { type: "json" }) as Promise<Partial<DB> | null>,
+      2000,
+    );
+    if (data === TIMEOUT) {
+      blobsBroken = true;
+    } else if (data) {
+      return normalize(data);
+    } else {
       const seeded = seedDB();
-      await store.setJSON(BLOB_KEY, seeded);
+      await withTimeout(store.setJSON(BLOB_KEY, seeded) as Promise<void>, 2000);
       return seeded;
-    } catch {
-      // fall through to the filesystem
     }
   }
 
@@ -72,12 +98,9 @@ export async function readDB(): Promise<DB> {
 async function writeDB(db: DB): Promise<void> {
   const store = await blobs();
   if (store) {
-    try {
-      await store.setJSON(BLOB_KEY, db);
-      return;
-    } catch {
-      // fall through
-    }
+    const ok = await withTimeout(store.setJSON(BLOB_KEY, db) as Promise<void>, 2000);
+    if (ok !== TIMEOUT) return;
+    blobsBroken = true;
   }
   await fs.mkdir(RUNTIME_DIR, { recursive: true });
   const tmp = `${DB_PATH}.${process.pid}.tmp`;
