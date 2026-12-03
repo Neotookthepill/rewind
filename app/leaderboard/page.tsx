@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getLeaderboard } from "@/lib/runs";
 import { utcToday } from "@/lib/seed";
 import { pct } from "@/lib/format";
-import { TradingCard, type CardTierKey } from "@/components/trading-card";
+import { CardFace } from "@/components/card-face";
 import { Footer } from "@/components/Footer";
 
 export const dynamic = "force-dynamic";
@@ -61,29 +61,22 @@ export default async function LeaderboardPage({
           {allRows.length === 0 ? (
             <div className="empty">No cards yet.</div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
               {allRows.map((row) => (
                 <div key={row.handle} className="relative">
                   <div className="absolute -left-2 -top-2 z-10 rounded-full bg-ink px-2.5 py-1 font-mono text-[10px] tracking-widest text-paper">
                     #{row.rank}
                   </div>
-                  <Link href={`/p/${row.handle}`} className="block">
-                    <TradingCard
+                  <Link href={`/p/${row.handle}`} className="block transition-transform hover:-translate-y-1">
+                    <CardFace
+                      tierKey={row.tierKey as "common" | "rare" | "epic" | "legendary" | "mythic" | "god"}
                       handle={row.handle}
-                      rating={row.rating}
-                      tierKey={row.tierKey as CardTierKey}
+                      score={row.rating}
                       rank={row.rank}
                       runs={row.runs}
                       streak={row.streak}
-                      accuracy={row.runs ? (row.wins / row.runs) * 100 : undefined}
-                      run={{
-                        symbol: row.symbol,
-                        side: row.side as "LONG" | "CASH",
-                        entry: fmt(row.entry),
-                        exit: fmt(row.exit),
-                        alpha: row.alpha,
-                        prices: row.prices,
-                      }}
+                      accuracy={row.runs ? (row.wins / row.runs) * 100 : 0}
+                      proof={row.bestRunId.slice(0, 6) + "…" + row.bestRunId.slice(-4)}
                     />
                   </Link>
                 </div>

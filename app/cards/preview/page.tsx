@@ -48,6 +48,7 @@ export default function PreviewPage() {
                         display: "flex",
                         alignItems: "center",
                         justifyContent: z.align === "center" ? "center" : z.align === "right" ? "flex-end" : "flex-start",
+            whiteSpace: "nowrap",
                       }}
                     >
                       {d.score}

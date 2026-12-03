@@ -44,26 +44,28 @@ export const ZONES: Record<TierKey, TierZones> = {
     scoreColor: "accent",
   },
   rare: {
-    score: { x: 0.46, y: 0.55, w: 0.48, h: 0.11 },
+    score: { x: 0.08, y: 0.55, w: 0.84, h: 0.11 },
     stats: [
       { x: 0.12, y: 0.8, w: 0.24, h: 0.05 },
       { x: 0.38, y: 0.8, w: 0.24, h: 0.05 },
       { x: 0.64, y: 0.8, w: 0.24, h: 0.05 },
     ],
     proof: { x: 0.1, y: 0.75, w: 0.8, h: 0.03 },
-    align: "left",
+    align: "right",
     scoreColor: "accent",
+    scoreScale: 0.9,
   },
   epic: {
-    score: { x: 0.42, y: 0.56, w: 0.5, h: 0.1 },
+    score: { x: 0.08, y: 0.56, w: 0.84, h: 0.1 },
     stats: [
       { x: 0.12, y: 0.79, w: 0.24, h: 0.05 },
       { x: 0.38, y: 0.79, w: 0.24, h: 0.05 },
       { x: 0.64, y: 0.79, w: 0.24, h: 0.05 },
     ],
     proof: { x: 0.1, y: 0.74, w: 0.8, h: 0.03 },
-    align: "left",
+    align: "right",
     scoreColor: "accent",
+    scoreScale: 0.88,
   },
   legendary: {
     score: { x: 0.09, y: 0.44, w: 0.55, h: 0.1 },
