@@ -43,6 +43,10 @@ export default async function Home() {
                 tierColor: topCard.tierColor,
                 rank: topCard.rank,
                 runs: topCard.runs,
+                accuracy: topCard.runs ? (topCard.wins / topCard.runs) * 100 : 0,
+                streak: topCard.streak,
+                proof: `${topCard.bestRunId.slice(0, 6)}…${topCard.bestRunId.slice(-4)}`,
+                tierKey: topCard.tierKey as "common" | "rare" | "epic" | "legendary" | "mythic" | "god",
               }
             : null
         }

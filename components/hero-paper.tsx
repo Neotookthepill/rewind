@@ -8,8 +8,21 @@ import { Spotlight } from "./ui/spotlight";
 import { Magnetic } from "./ui/magnetic";
 import { TiltCard } from "./ui/tilt-card";
 import { Mark } from "./Mark";
+import { CardFace } from "./card-face";
+import type { TierKey } from "@/lib/card-tiers";
 
-type TopCard = { handle: string; rating: number; tier: string; tierColor: string; rank: number; runs: number } | null;
+type TopCard = {
+  handle: string;
+  rating: number;
+  tier: string;
+  tierColor: string;
+  rank: number;
+  runs: number;
+  accuracy: number;
+  streak: number;
+  proof: string;
+  tierKey: TierKey;
+} | null;
 
 const YEARS = ["2013", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"];
 
@@ -118,62 +131,51 @@ export function HeroPaper({
 
           {/* stacked cards */}
           <motion.div style={{ y: cardY, rotate: cardRotate }} className="relative">
-            {topCard && (
-              <div className="absolute -top-9 left-6 right-6 rotate-[-4deg] rounded-2xl border border-ink/25 bg-[#efe8db] px-5 pb-4 pt-3.5 shadow-[0_18px_40px_rgba(11,11,12,0.12)]">
-                <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.2em] text-ink/55">
-                  <span>Live credential</span>
-                  <span className="rounded border border-vermilion/50 px-1.5 py-0.5 text-vermilion">
-                    {topCard.tier}
-                  </span>
-                </div>
-                <div className="mt-1.5 font-serif text-[40px] leading-none">{topCard.rating}</div>
-                <div className="font-mono text-[11px]">@{topCard.handle}</div>
-              </div>
-            )}
-
-            <TiltCard className="relative rounded-3xl border border-ink bg-[#faf7f0] p-6 shadow-[10px_10px_0_rgba(11,11,12,1)]">
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink/55">
-                    Today&apos;s run
+            <div className="relative">
+              {topCard ? (
+                <>
+                  <div className="mb-3 flex items-baseline justify-between">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-ash">
+                      Live credential · #{topCard.rank}
+                    </span>
+                    <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-ash">
+                      {topCard.tier}
+                    </span>
                   </div>
-                  <div className="mt-1 font-mono text-[12px]">{dateLabel}</div>
-                </div>
-                <span className="rounded-full border border-ink/25 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.16em]">
-                  {category}
-                </span>
-              </div>
-
-              <div className="mt-6 font-mono text-[22px] tracking-tight text-ink/25">██████ ███</div>
-              <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ash">
-                asset hidden until you finish
-              </div>
-
-              <dl className="mt-6 space-y-0">
-                {[
-                  ["Era", windowLabel],
-                  ["Length", "90 trading days"],
-                  ["Capital", "$1,000 virtual"],
-                  ["Players today", String(players)],
-                ].map(([k, v]) => (
-                  <div key={k} className="flex items-center justify-between border-b border-ink/10 py-2.5">
-                    <dt className="text-[12.5px] text-ink/60">{k}</dt>
-                    <dd className="font-mono text-[12px]">{v}</dd>
+                  <div className="mx-auto max-w-[300px]">
+                  <CardFace
+                    tierKey={topCard.tierKey}
+                    handle={topCard.handle}
+                    score={topCard.rating}
+                    rank={topCard.rank}
+                    runs={topCard.runs}
+                    accuracy={topCard.accuracy}
+                    streak={topCard.streak}
+                    proof={topCard.proof}
+                    className="shadow-[0_30px_70px_rgba(11,11,12,0.28)]"
+                  />
                   </div>
-                ))}
-                <div className="flex items-center justify-between py-2.5">
-                  <dt className="text-[12.5px] text-ink/60">Resets in</dt>
-                  <dd className="font-mono text-[12px]">{countdown}</dd>
-                </div>
-              </dl>
+                </>
+              ) : null}
 
-              <Link
-                href="/play"
-                className="mt-3 flex w-full items-center justify-center rounded-xl bg-vermilion py-3.5 text-[13.5px] font-semibold text-paper transition-transform hover:-translate-y-0.5"
-              >
-                Start the run
-              </Link>
-            </TiltCard>
+              <div className="mt-4 rounded-xl border border-ink/15 bg-[#faf7f0] p-4">
+                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-ash">
+                  <span>Today&apos;s run</span>
+                  <span>{dateLabel}</span>
+                </div>
+                <div className="mt-2 flex items-center justify-between font-mono text-[11px]">
+                  <span className="text-ink/60">Era</span>
+                  <span>{windowLabel}</span>
+                </div>
+                <div className="mt-1 flex items-center justify-between font-mono text-[11px]">
+                  <span className="text-ink/60">{players} playing</span>
+                  <span>{countdown}</span>
+                </div>
+                <Link href="/play" className="mt-3 flex w-full items-center justify-center rounded-lg bg-vermilion py-3 text-[13.5px] font-semibold text-paper transition-transform hover:-translate-y-0.5">
+                  Start the run
+                </Link>
+              </div>
+            </div>
           </motion.div>
         </div>
       </div>
