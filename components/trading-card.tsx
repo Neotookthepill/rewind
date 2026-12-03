@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { cn } from "@/lib/cn";
 
-export type CardTierKey = "common" | "uncommon" | "rare" | "epic" | "legendary" | "god";
+export type CardTierKey = "common" | "rare" | "epic" | "legendary" | "mythic" | "god";
 
 type Material = {
   n: string;
@@ -30,8 +30,8 @@ const MATERIALS: Record<CardTierKey, Material> = {
     bg: "radial-gradient(130% 100% at 18% -10%, #f4efe3 0%, #ddd4c2 42%, #b8ae9b 78%, #9d9483 100%)",
     foil: "rgba(255,255,255,.5)", foilOpacity: 0.35, noise: 0.5,
   },
-  uncommon: {
-    n: "02", name: "Uncommon", sub: "The Invite", tags: "Tech · Activation · Access",
+  mythic: {
+    n: "05", name: "Mythic", sub: "Inner Circle", tags: "Pure · Rare · Selective",
     ink: "#14251b", edge: "rgba(20,37,27,.42)", accent: "#2f6247", light: true,
     bg: "radial-gradient(130% 100% at 18% -10%, #e6efe7 0%, #c2d6c7 42%, #93ae9e 78%, #7b9686 100%)",
     foil: "rgba(220,255,235,.6)", foilOpacity: 0.4, noise: 0.45,

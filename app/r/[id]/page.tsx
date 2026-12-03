@@ -6,7 +6,7 @@ import { ratingFor } from "@/lib/engine";
 import { dayLabel, pct, shortHash } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
 import { PriceChart } from "@/components/PriceChart";
-import { TradingCard } from "@/components/trading-card";
+import { CardCanvasLoader } from "@/components/card-canvas-loader";
 import { CopyButton } from "@/components/CopyButton";
 import { Footer } from "@/components/Footer";
 
@@ -173,27 +173,28 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         </div>
 
         <div className="stack-16">
-          <TradingCard
-            handle={run.handle}
-            rating={ratingAfter}
+          <CardCanvasLoader
             tierKey={(profile?.tier.key ?? "common") as
               | "common"
-              | "uncommon"
               | "rare"
               | "epic"
               | "legendary"
+              | "mythic"
               | "god"}
-            rank={profile?.rank}
-            accuracy={accuracy}
-            runs={allRuns.length}
-            streak={profile?.streak ?? 0}
-            run={{
-              symbol: run.symbol,
-              side,
+            data={{
+              handle: run.handle,
+              score: ratingAfter,
+              rank: profile?.rank ?? 0,
+              runs: allRuns.length,
+              accuracy: Math.round(accuracy ?? 0),
+              bestScore: Math.round(profile?.bestScore ?? run.score),
+              streak: profile?.streak ?? 0,
+              proof: run.hash.slice(0, 6) + "…" + run.hash.slice(-4),
+              id: run.id,
+              prices: candles,
+              asset: run.symbol,
               entry: candles.length ? fmtPrice(candles[0]) : "—",
               exit: candles.length ? fmtPrice(candles[candles.length - 1]) : "—",
-              alpha: run.alpha,
-              prices,
             }}
           />
 

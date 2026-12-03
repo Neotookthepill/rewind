@@ -9,10 +9,10 @@ const CARDS: {
   run: { symbol: string; side: "LONG" | "CASH"; entry: string; exit: string; alpha: number; prices: number[] };
 }[] = [
   { tier: "common", rating: 689, runs: 42, streak: 12, accuracy: 54, run: { symbol: "SOL", side: "LONG", entry: "182.40", exit: "215.00", alpha: 0.178, prices: [175, 178, 181, 179, 184, 188, 186, 191, 195, 193, 199, 203, 207, 211, 215] } },
-  { tier: "uncommon", rating: 721, runs: 81, streak: 16, accuracy: 57, run: { symbol: "BTC", side: "CASH", entry: "64,200", exit: "62,000", alpha: 0.032, prices: [64200, 63900, 63500, 63000, 62400, 62700, 62100, 61800, 62200, 62000] } },
-  { tier: "rare", rating: 784, runs: 142, streak: 24, accuracy: 61, run: { symbol: "ETH", side: "LONG", entry: "2,480", exit: "2,950", alpha: 0.19, prices: [2480, 2510, 2495, 2540, 2570, 2555, 2610, 2650, 2680, 2665, 2720, 2780, 2830, 2890, 2950] } },
-  { tier: "epic", rating: 867, runs: 284, streak: 37, accuracy: 68, run: { symbol: "SOL", side: "LONG", entry: "138.20", exit: "170.00", alpha: 0.126, prices: [138, 141, 139, 144, 147, 145, 150, 153, 151, 156, 160, 158, 163, 167, 170] } },
-  { tier: "legendary", rating: 931, runs: 512, streak: 61, accuracy: 74, run: { symbol: "BTC", side: "LONG", entry: "61,500", exit: "68,000", alpha: 0.248, prices: [61500, 62000, 61700, 62600, 63200, 62900, 63800, 64400, 64100, 65200, 65900, 65400, 66300, 67200, 68000] } },
+  { tier: "rare", rating: 721, runs: 81, streak: 16, accuracy: 57, run: { symbol: "BTC", side: "CASH", entry: "64,200", exit: "62,000", alpha: 0.032, prices: [64200, 63900, 63500, 63000, 62400, 62700, 62100, 61800, 62200, 62000] } },
+  { tier: "epic", rating: 784, runs: 142, streak: 24, accuracy: 61, run: { symbol: "ETH", side: "LONG", entry: "2,480", exit: "2,950", alpha: 0.19, prices: [2480, 2510, 2495, 2540, 2570, 2555, 2610, 2650, 2680, 2665, 2720, 2780, 2830, 2890, 2950] } },
+  { tier: "legendary", rating: 867, runs: 284, streak: 37, accuracy: 68, run: { symbol: "SOL", side: "LONG", entry: "138.20", exit: "170.00", alpha: 0.126, prices: [138, 141, 139, 144, 147, 145, 150, 153, 151, 156, 160, 158, 163, 167, 170] } },
+  { tier: "mythic", rating: 931, runs: 512, streak: 61, accuracy: 74, run: { symbol: "BTC", side: "LONG", entry: "61,500", exit: "68,000", alpha: 0.248, prices: [61500, 62000, 61700, 62600, 63200, 62900, 63800, 64400, 64100, 65200, 65900, 65400, 66300, 67200, 68000] } },
   { tier: "god", rating: 987, runs: 1024, streak: 102, accuracy: 81, run: { symbol: "ETH", side: "LONG", entry: "2,320", exit: "3,100", alpha: 0.331, prices: [2320, 2360, 2345, 2410, 2455, 2430, 2510, 2580, 2560, 2640, 2720, 2700, 2810, 2930, 3100] } },
 ];
 

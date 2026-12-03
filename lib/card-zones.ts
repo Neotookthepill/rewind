@@ -22,6 +22,8 @@ export type TierZones = {
   scoreHex?: string;
   /** override the proof ink */
   proofHex?: string;
+  /** override the ink used for stats, handle and rank */
+  fieldsHex?: string;
 };
 
 /**
@@ -94,7 +96,8 @@ export const ZONES: Record<TierKey, TierZones> = {
       { x: 0.65, y: 0.76, w: 0.24, h: 0.05 },
     ],
     proof: { x: 0.12, y: 0.24, w: 0.76, h: 0.03 },
-    proofHex: "#efe9dc",
+    proofHex: "#2b2b29",
+    fieldsHex: "#2b2b29",
     rank: { x: 0.12, y: 0.19, w: 0.35, h: 0.03 },
     align: "center",
     scoreColor: "ink",

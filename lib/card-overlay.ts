@@ -20,7 +20,7 @@ export function drawOverlay(tier: TierConfig, data: CardData): HTMLCanvasElement
   canvas.height = H;
   const ctx = canvas.getContext("2d")!;
   const z = ZONES[tier.key];
-  const ink = tier.ink;
+  const ink = z.fieldsHex ?? tier.ink;
   const scoreHex = z.scoreHex ?? (z.scoreColor === "accent" ? tier.accent : ink);
 
   const px = (v: number) => v * W;
