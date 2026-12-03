@@ -2,6 +2,8 @@
 
 import dynamic from "next/dynamic";
 import type { CardData, TierKey } from "@/lib/card-tiers";
+import { CardFace } from "./card-face";
+import { WebGLGuard } from "./webgl-guard";
 
 const CardCanvas = dynamic(() => import("./card-canvas").then((m) => m.CardCanvas), {
   ssr: false,
@@ -9,5 +11,24 @@ const CardCanvas = dynamic(() => import("./card-canvas").then((m) => m.CardCanva
 });
 
 export function CardCanvasLoader({ tierKey, data }: { tierKey: TierKey; data: CardData }) {
-  return <CardCanvas tierKey={tierKey} data={data} />;
+  const fallback = (
+    <div className="mx-auto w-full max-w-[320px]">
+      <CardFace
+        tierKey={tierKey}
+        handle={data.handle.replace("@", "")}
+        score={data.score}
+        rank={data.rank}
+        runs={data.runs}
+        accuracy={data.accuracy}
+        streak={data.streak}
+        proof={data.proof}
+      />
+    </div>
+  );
+
+  return (
+    <WebGLGuard fallback={fallback}>
+      <CardCanvas tierKey={tierKey} data={data} />
+    </WebGLGuard>
+  );
 }

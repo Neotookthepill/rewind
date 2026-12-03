@@ -14,6 +14,7 @@ export function Nav() {
 
         <nav className="nav-links">
           <Link href="/leaderboard">Leaderboard</Link>
+          <Link href="/cards">Cards</Link>
           <Link href="/how">How it works</Link>
           <Link href="/about">Why Solana</Link>
         </nav>

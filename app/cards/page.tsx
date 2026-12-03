@@ -2,6 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { TIERS } from "@/lib/card-tiers";
+import { CardFace } from "@/components/card-face";
+import { WebGLGuard } from "@/components/webgl-guard";
 
 const CardStage = dynamic(() => import("@/components/card-stage").then((m) => m.CardStage), {
   ssr: false,
@@ -35,7 +37,27 @@ export default function CardsPage() {
           Common to God Tier.
         </p>
 
-        <CardStage />
+        <WebGLGuard
+          fallback={
+            <div className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
+              {TIERS.map((tier) => (
+                <CardFace
+                  key={tier.key}
+                  tierKey={tier.key}
+                  handle={tier.sample.handle.replace("@", "")}
+                  score={tier.sample.score}
+                  rank={tier.sample.rank}
+                  runs={tier.sample.runs}
+                  accuracy={tier.sample.accuracy}
+                  streak={tier.sample.streak}
+                  proof={tier.sample.proof}
+                />
+              ))}
+            </div>
+          }
+        >
+          <CardStage />
+        </WebGLGuard>
 
         <div className="mt-6 grid grid-cols-6 gap-2 border-t border-ink/15 pt-4">
           {TIERS.map((tier) => (
