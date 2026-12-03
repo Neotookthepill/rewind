@@ -8,7 +8,7 @@ export type TierZones = {
   /** three cells: accuracy / runs / streak */
   stats: [Zone, Zone, Zone];
   /** proof hash line */
-  proof: Zone;
+  proof?: Zone;
   /** handle + rank, optional when the art has no room */
   handle?: Zone;
   rank?: Zone;
@@ -18,6 +18,10 @@ export type TierZones = {
   scoreColor: "accent" | "ink";
   /** multiplier on the default score size */
   scoreScale?: number;
+  /** override the score ink (used when the art is dark behind it) */
+  scoreHex?: string;
+  /** override the proof ink */
+  proofHex?: string;
 };
 
 /**
@@ -60,16 +64,16 @@ export const ZONES: Record<TierKey, TierZones> = {
     scoreColor: "accent",
   },
   legendary: {
-    score: { x: 0.09, y: 0.40, w: 0.5, h: 0.1 },
+    score: { x: 0.09, y: 0.44, w: 0.55, h: 0.1 },
     stats: [
       { x: 0.14, y: 0.83, w: 0.18, h: 0.045 },
       { x: 0.36, y: 0.83, w: 0.18, h: 0.045 },
       { x: 0.58, y: 0.83, w: 0.18, h: 0.045 },
     ],
-    proof: { x: 0.1, y: 0.79, w: 0.55, h: 0.03 },
     align: "left",
     scoreColor: "ink",
-    scoreScale: 0.78,
+    scoreScale: 0.96,
+    scoreHex: "#f7e6c8",
   },
   mythic: {
     score: { x: 0.22, y: 0.52, w: 0.56, h: 0.11 },
@@ -90,6 +94,7 @@ export const ZONES: Record<TierKey, TierZones> = {
       { x: 0.65, y: 0.76, w: 0.24, h: 0.05 },
     ],
     proof: { x: 0.12, y: 0.24, w: 0.76, h: 0.03 },
+    proofHex: "#efe9dc",
     rank: { x: 0.12, y: 0.19, w: 0.35, h: 0.03 },
     align: "center",
     scoreColor: "ink",

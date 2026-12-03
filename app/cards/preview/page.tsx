@@ -77,7 +77,7 @@ export default function PreviewPage() {
                     })}
 
                     {/* proof */}
-                    <div
+                    {z.proof && <div
                       className="absolute truncate"
                       style={{
                         left: `${z.proof.x * 100}%`,
@@ -92,7 +92,7 @@ export default function PreviewPage() {
                       }}
                     >
                       PROOF {d.proof}
-                    </div>
+                    </div>}
 
                     {z.handle && (
                       <div

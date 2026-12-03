@@ -5,6 +5,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, RoundedBox, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { TIERS, type TierConfig } from "@/lib/card-tiers";
+import { drawOverlay } from "@/lib/card-overlay";
 
 const FACE: Record<string, string> = {
   common: "/cards/common.webp",
@@ -19,6 +20,13 @@ function Card({ tier, x }: { tier: TierConfig; x: number }) {
   const map = useTexture(FACE[tier.key]);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
+
+  const overlay = useMemo(() => {
+    const tex = new THREE.CanvasTexture(drawOverlay(tier, tier.sample));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }, [tier]);
 
   const edge = useMemo(
     () => ({
@@ -50,6 +58,12 @@ function Card({ tier, x }: { tier: TierConfig; x: number }) {
       <mesh position={[0, 0, 0.026]}>
         <planeGeometry args={[1.5, 2.25]} />
         <meshBasicMaterial map={map} transparent toneMapped={false} alphaTest={0.02} />
+      </mesh>
+
+      {/* live data layer */}
+      <mesh position={[0, 0, 0.0265]}>
+        <planeGeometry args={[1.5, 2.25]} />
+        <meshBasicMaterial map={overlay} transparent toneMapped={false} depthWrite={false} />
       </mesh>
 
       {/* back face */}
