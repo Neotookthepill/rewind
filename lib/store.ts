@@ -2,7 +2,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { DB } from "./types";
 
-const DB_PATH = path.join(process.cwd(), "data", "db.json");
+const RUNTIME_DIR = process.env.VERCEL ? "/tmp" : path.join(process.cwd(), "data");
+const DB_PATH = path.join(RUNTIME_DIR, "db.json");
+const SEED_PATH = path.join(process.cwd(), "data", "db.seed.json");
 
 const empty = (): DB => ({ runs: {}, players: {} });
 
@@ -14,7 +16,16 @@ export async function readDB(): Promise<DB> {
     const parsed = JSON.parse(raw) as DB;
     return { runs: parsed.runs ?? {}, players: parsed.players ?? {} };
   } catch {
-    return empty();
+    // First read on a read-only host (or a fresh clone): start from the seed.
+    try {
+      const seed = JSON.parse(await fs.readFile(SEED_PATH, "utf8")) as DB;
+      const db = { runs: seed.runs ?? {}, players: seed.players ?? {} };
+      await fs.mkdir(RUNTIME_DIR, { recursive: true });
+      await fs.writeFile(DB_PATH, JSON.stringify(db));
+      return db;
+    } catch {
+      return empty();
+    }
   }
 }
 
