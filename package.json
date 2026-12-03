@@ -13,6 +13,7 @@
     "fetch:more": "node scripts/fetch-more.mjs"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.12",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@solana/web3.js": "^1.98.0",
