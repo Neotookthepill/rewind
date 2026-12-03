@@ -30,7 +30,7 @@ let queue: Promise<unknown> = Promise.resolve();
 
 type BlobStore = { get: (k: string, o: { type: "json" }) => Promise<unknown>; setJSON: (k: string, v: unknown) => Promise<void> };
 
-let blobStorePromise: Promise<BlobStore | null> | null = null;
+let blobStorePromise: Promise<BlobStore | typeof TIMEOUT | null> | null = null;
 let blobsBroken = false;
 
 const TIMEOUT = Symbol("timeout");
