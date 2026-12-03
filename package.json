@@ -26,6 +26,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@netlify/plugin-nextjs": "^5.16.10",
     "@next/swc-wasm-nodejs": "15.5.29",
     "@types/node": "^24.0.0",
     "@types/react": "^19.1.0",

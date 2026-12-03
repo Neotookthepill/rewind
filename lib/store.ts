@@ -2,7 +2,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { DB } from "./types";
 
-const RUNTIME_DIR = process.env.VERCEL ? "/tmp" : path.join(process.cwd(), "data");
+const READ_ONLY_HOST =
+  Boolean(process.env.NETLIFY) || Boolean(process.env.VERCEL) || Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
+const RUNTIME_DIR = READ_ONLY_HOST ? "/tmp" : path.join(process.cwd(), "data");
 const DB_PATH = path.join(RUNTIME_DIR, "db.json");
 const SEED_PATH = path.join(process.cwd(), "data", "db.seed.json");
 
