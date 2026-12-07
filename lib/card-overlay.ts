@@ -28,7 +28,7 @@ export function drawOverlay(tier: TierConfig, data: CardData): HTMLCanvasElement
 
   // score
   const [sx, sy, sw, sh] = [px(z.score.x), py(z.score.y), px(z.score.w), py(z.score.h)];
-  const size = px(0.26) * (z.scoreScale ?? 1);
+  const size = px(0.13) * (z.scoreScale ?? 1);
   ctx.save();
   ctx.font = `400 ${size}px "Instrument Serif", Georgia, serif`;
   ctx.textBaseline = "middle";
@@ -48,10 +48,10 @@ export function drawOverlay(tier: TierConfig, data: CardData): HTMLCanvasElement
     ctx.textBaseline = "top";
     fill(ctx, ink);
     ctx.globalAlpha = 0.95;
-    ctx.font = `500 ${px(0.064)}px "JetBrains Mono", monospace`;
+    ctx.font = `500 ${px(0.044)}px "JetBrains Mono", monospace`;
     ctx.fillText(values[i], x + w / 2, y);
     ctx.globalAlpha = 0.55;
-    ctx.font = `400 ${px(0.024)}px "JetBrains Mono", monospace`;
+    ctx.font = `400 ${px(0.021)}px "JetBrains Mono", monospace`;
     ctx.fillText(labels[i], x + w / 2, y + h * 0.95);
     ctx.restore();
   });
@@ -62,7 +62,7 @@ export function drawOverlay(tier: TierConfig, data: CardData): HTMLCanvasElement
     ctx.save();
     fill(ctx, z.proofHex ?? ink);
     ctx.globalAlpha = z.proofHex ? 0.85 : 0.7;
-    ctx.font = `400 ${px(0.027)}px "JetBrains Mono", monospace`;
+    ctx.font = `400 ${px(0.022)}px "JetBrains Mono", monospace`;
     ctx.textAlign = z.align === "center" ? "center" : "left";
     ctx.textBaseline = "middle";
     ctx.fillText(`PROOF ${data.proof}`, z.align === "center" ? x + w / 2 : x, y + py(0.015));
@@ -74,7 +74,7 @@ export function drawOverlay(tier: TierConfig, data: CardData): HTMLCanvasElement
     ctx.save();
     fill(ctx, ink);
     ctx.globalAlpha = 0.9;
-    ctx.font = `600 ${px(0.042)}px "Inter Tight", sans-serif`;
+    ctx.font = `600 ${px(0.034)}px "Inter Tight", sans-serif`;
     ctx.textBaseline = "middle";
     ctx.fillText(data.handle, px(z.handle.x), py(z.handle.y) + py(0.015));
     ctx.restore();
@@ -85,7 +85,7 @@ export function drawOverlay(tier: TierConfig, data: CardData): HTMLCanvasElement
     ctx.save();
     fill(ctx, z.proofHex ?? ink);
     ctx.globalAlpha = 0.75;
-    ctx.font = `400 ${px(0.027)}px "JetBrains Mono", monospace`;
+    ctx.font = `400 ${px(0.022)}px "JetBrains Mono", monospace`;
     ctx.textBaseline = "middle";
     ctx.fillText(`RANK #${data.rank}`, px(z.rank.x), py(z.rank.y) + py(0.015));
     ctx.restore();

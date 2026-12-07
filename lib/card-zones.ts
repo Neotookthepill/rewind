@@ -32,19 +32,20 @@ export type TierZones = {
  */
 export const ZONES: Record<TierKey, TierZones> = {
   common: {
-    score: { x: 0.09, y: 0.50, w: 0.72, h: 0.13 },
+    score: { x: 0.09, y: 0.60, w: 0.6, h: 0.1 },
     stats: [
       { x: 0.13, y: 0.78, w: 0.24, h: 0.05 },
       { x: 0.38, y: 0.78, w: 0.24, h: 0.05 },
       { x: 0.63, y: 0.78, w: 0.24, h: 0.05 },
     ],
-    proof: { x: 0.09, y: 0.715, w: 0.82, h: 0.03 },
-    handle: { x: 0.09, y: 0.69, w: 0.5, h: 0.03 },
+    proof: { x: 0.09, y: 0.725, w: 0.82, h: 0.03 },
+    handle: { x: 0.09, y: 0.695, w: 0.5, h: 0.03 },
     align: "left",
     scoreColor: "accent",
+    scoreScale: 1.28,
   },
   rare: {
-    score: { x: 0.08, y: 0.55, w: 0.84, h: 0.11 },
+    score: { x: 0.34, y: 0.54, w: 0.58, h: 0.09 },
     stats: [
       { x: 0.12, y: 0.8, w: 0.24, h: 0.05 },
       { x: 0.38, y: 0.8, w: 0.24, h: 0.05 },
@@ -53,10 +54,10 @@ export const ZONES: Record<TierKey, TierZones> = {
     proof: { x: 0.1, y: 0.75, w: 0.8, h: 0.03 },
     align: "right",
     scoreColor: "accent",
-    scoreScale: 0.9,
+    scoreScale: 0.82,
   },
   epic: {
-    score: { x: 0.08, y: 0.56, w: 0.84, h: 0.1 },
+    score: { x: 0.36, y: 0.55, w: 0.56, h: 0.09 },
     stats: [
       { x: 0.12, y: 0.79, w: 0.24, h: 0.05 },
       { x: 0.38, y: 0.79, w: 0.24, h: 0.05 },
@@ -65,7 +66,7 @@ export const ZONES: Record<TierKey, TierZones> = {
     proof: { x: 0.1, y: 0.74, w: 0.8, h: 0.03 },
     align: "right",
     scoreColor: "accent",
-    scoreScale: 0.88,
+    scoreScale: 0.8,
   },
   legendary: {
     score: { x: 0.09, y: 0.44, w: 0.55, h: 0.1 },
@@ -76,11 +77,11 @@ export const ZONES: Record<TierKey, TierZones> = {
     ],
     align: "left",
     scoreColor: "ink",
-    scoreScale: 0.96,
+    scoreScale: 1.0,
     scoreHex: "#f7e6c8",
   },
   mythic: {
-    score: { x: 0.22, y: 0.52, w: 0.56, h: 0.11 },
+    score: { x: 0.22, y: 0.54, w: 0.56, h: 0.09 },
     stats: [
       { x: 0.14, y: 0.8, w: 0.22, h: 0.05 },
       { x: 0.4, y: 0.8, w: 0.22, h: 0.05 },
@@ -91,18 +92,19 @@ export const ZONES: Record<TierKey, TierZones> = {
     scoreColor: "ink",
   },
   god: {
-    score: { x: 0.1, y: 0.44, w: 0.8, h: 0.14 },
+    score: { x: 0.1, y: 0.44, w: 0.8, h: 0.1 },
     stats: [
       { x: 0.13, y: 0.76, w: 0.24, h: 0.05 },
       { x: 0.39, y: 0.76, w: 0.24, h: 0.05 },
       { x: 0.65, y: 0.76, w: 0.24, h: 0.05 },
     ],
-    proof: { x: 0.12, y: 0.24, w: 0.76, h: 0.03 },
+    proof: { x: 0.12, y: 0.235, w: 0.76, h: 0.03 },
     proofHex: "#2b2b29",
     fieldsHex: "#2b2b29",
     rank: { x: 0.12, y: 0.19, w: 0.35, h: 0.03 },
     align: "center",
     scoreColor: "ink",
-    scoreScale: 0.92,
+    scoreScale: 0.86,
+    scoreHex: "#2b2b29",
   },
 };

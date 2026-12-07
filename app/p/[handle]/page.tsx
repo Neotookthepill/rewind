@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProfile } from "@/lib/runs";
 import { dayLabel, pct, shortHash } from "@/lib/format";
-import { CredentialCard } from "@/components/CredentialCard";
+import { CardFace } from "@/components/card-face";
 import { Footer } from "@/components/Footer";
 
 export const dynamic = "force-dynamic";
@@ -26,16 +26,16 @@ export default async function ProfilePage({ params }: { params: Promise<{ handle
       </section>
 
       <section className="wrap split-2" style={{ alignItems: "start" }}>
-        <CredentialCard
+        <CardFace
+          tierKey={profile.tier.key as "common" | "rare" | "epic" | "legendary" | "mythic" | "god"}
           handle={profile.handle}
-          rating={profile.rating}
-          tier={profile.tier}
-          metricLabel="BEST RUN"
-          metricValue={profile.bestScore.toFixed(1)}
+          score={profile.rating}
+          rank={profile.rank}
           runs={profile.runs.length}
+          accuracy={profile.runs.length ? (profile.runs.filter((r) => r.alpha > 0).length / profile.runs.length) * 100 : 0}
           streak={profile.streak}
-          hash={profile.runs[0]?.hash}
-          date={profile.runs[0]?.date}
+          proof={profile.runs[0]?.hash ? `${profile.runs[0].hash.slice(0, 6)}…${profile.runs[0].hash.slice(-4)}` : undefined}
+          className="shadow-[0_24px_60px_rgba(11,11,12,0.18)]"
         />
 
         <div className="metrics" style={{ gridTemplateColumns: "1fr 1fr" }}>

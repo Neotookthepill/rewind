@@ -52,7 +52,7 @@ export function CardFace({
             width: `${z.score.w * 100}%`,
             height: `${z.score.h * 100}%`,
             color: scoreColor,
-            fontSize: `calc(26cqw * ${z.scoreScale ?? 1})`,
+            fontSize: `calc(13cqw * ${z.scoreScale ?? 1})`,
             display: "flex",
             alignItems: "center",
             justifyContent: z.align === "center" ? "center" : z.align === "right" ? "flex-end" : "flex-start",
@@ -74,8 +74,8 @@ export function CardFace({
               fontFamily: "var(--mono)",
             }}
           >
-            <div style={{ fontSize: "6.4cqw", lineHeight: 1.05 }}>{stats[i]}</div>
-            <div style={{ fontSize: "2.4cqw", opacity: 0.55, letterSpacing: "0.14em" }}>{labels[i]}</div>
+            <div style={{ fontSize: "4.4cqw", lineHeight: 1.05 }}>{stats[i]}</div>
+            <div style={{ fontSize: "2.1cqw", opacity: 0.55, letterSpacing: "0.14em" }}>{labels[i]}</div>
           </div>
         ))}
 
@@ -89,7 +89,7 @@ export function CardFace({
               color: z.proofHex ?? ink,
               opacity: 0.8,
               fontFamily: "var(--mono)",
-              fontSize: "2.7cqw",
+              fontSize: "2.2cqw",
               letterSpacing: "0.06em",
               textAlign: z.align,
             }}
@@ -105,7 +105,7 @@ export function CardFace({
               left: `${z.handle.x * 100}%`,
               top: `${z.handle.y * 100}%`,
               color: ink,
-              fontSize: "4.2cqw",
+              fontSize: "3.4cqw",
               fontWeight: 600,
             }}
           >
@@ -122,7 +122,7 @@ export function CardFace({
               color: z.proofHex ?? ink,
               opacity: 0.75,
               fontFamily: "var(--mono)",
-              fontSize: "2.7cqw",
+              fontSize: "2.2cqw",
               letterSpacing: "0.14em",
             }}
           >
