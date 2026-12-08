@@ -3,7 +3,9 @@ import { HORIZONS, betsFor, betStats, isHorizon, placeBet, resolveDue } from "@/
 
 export const dynamic = "force-dynamic";
 
-const PRO = "https://pro-api.coingecko.com/api/v3";
+const PRO = process.env.COINGECKO_API_KEY
+  ? "https://pro-api.coingecko.com/api/v3"
+  : "https://api.coingecko.com/api/v3";
 const KEY = process.env.COINGECKO_API_KEY;
 const headers: Record<string, string> = KEY ? { "x-cg-pro-api-key": KEY } : {};
 
