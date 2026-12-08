@@ -27,7 +27,7 @@ export default function PreviewPage() {
             const d = tier.sample;
             const ink = tier.ink;
             const accent = tier.accent;
-            const scoreColor = z.scoreColor === "accent" ? accent : ink;
+            const scoreColor = z.scoreHex ?? (z.scoreColor === "accent" ? accent : ink);
             return (
               <div key={tier.key} className="relative">
                 <div className="relative overflow-hidden rounded-[18px] shadow-[0_18px_40px_rgba(11,11,12,0.16)]" style={{ containerType: "inline-size" }}>

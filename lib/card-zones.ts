@@ -45,7 +45,7 @@ export const ZONES: Record<TierKey, TierZones> = {
     scoreScale: 1.28,
   },
   rare: {
-    score: { x: 0.34, y: 0.54, w: 0.58, h: 0.09 },
+    score: { x: 0.40, y: 0.62, w: 0.52, h: 0.1 },
     stats: [
       { x: 0.12, y: 0.8, w: 0.24, h: 0.05 },
       { x: 0.38, y: 0.8, w: 0.24, h: 0.05 },
@@ -57,7 +57,7 @@ export const ZONES: Record<TierKey, TierZones> = {
     scoreScale: 0.82,
   },
   epic: {
-    score: { x: 0.36, y: 0.55, w: 0.56, h: 0.09 },
+    score: { x: 0.30, y: 0.60, w: 0.62, h: 0.12 },
     stats: [
       { x: 0.12, y: 0.79, w: 0.24, h: 0.05 },
       { x: 0.38, y: 0.79, w: 0.24, h: 0.05 },
@@ -75,13 +75,13 @@ export const ZONES: Record<TierKey, TierZones> = {
       { x: 0.36, y: 0.83, w: 0.18, h: 0.045 },
       { x: 0.58, y: 0.83, w: 0.18, h: 0.045 },
     ],
-    align: "left",
+    align: "center",
     scoreColor: "ink",
-    scoreScale: 1.0,
+    scoreScale: 1.75,
     scoreHex: "#f7e6c8",
   },
   mythic: {
-    score: { x: 0.22, y: 0.54, w: 0.56, h: 0.09 },
+    score: { x: 0.40, y: 0.41, w: 0.52, h: 0.12 },
     stats: [
       { x: 0.14, y: 0.8, w: 0.22, h: 0.05 },
       { x: 0.4, y: 0.8, w: 0.22, h: 0.05 },
