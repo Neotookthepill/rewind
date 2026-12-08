@@ -2159,3 +2159,31 @@ body.theme-paper .empty {
   0%, 100% { opacity: 0.35; transform: scale(1); }
   50% { opacity: 1; transform: scale(1.25); }
 }
+
+@keyframes rw-flash-up {
+  0% { color: #0f7a4f; transform: translateY(-3px); }
+  100% { color: inherit; transform: translateY(0); }
+}
+@keyframes rw-flash-down {
+  0% { color: #c8341a; transform: translateY(3px); }
+  100% { color: inherit; transform: translateY(0); }
+}
+@keyframes rw-stamp {
+  0% { opacity: 0; transform: scale(1.6) rotate(-8deg); }
+  35% { opacity: 1; transform: scale(1) rotate(-8deg); }
+  75% { opacity: 1; transform: scale(1) rotate(-8deg); }
+  100% { opacity: 0; transform: scale(0.96) rotate(-8deg); }
+}
+@keyframes rw-toast {
+  0% { opacity: 0; transform: translateY(16px) scale(0.96); }
+  12% { opacity: 1; transform: translateY(0) scale(1); }
+  85% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-8px) scale(0.98); }
+}
+@keyframes rw-ring {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 113; }
+}
+.rw-price { transition: color 160ms ease; }
+.rw-price.up { animation: rw-flash-up 520ms ease-out; }
+.rw-price.down { animation: rw-flash-down 520ms ease-out; }
