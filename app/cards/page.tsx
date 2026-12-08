@@ -40,7 +40,7 @@ export default function CardsPage() {
         <WebGLGuard
           fallback={
             <div className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
-              {TIERS.map((tier) => (
+              {TIERS.slice(0, 4).map((tier) => (
                 <CardFace
                   key={tier.key}
                   tierKey={tier.key}
@@ -56,11 +56,31 @@ export default function CardsPage() {
             </div>
           }
         >
-          <CardStage />
+          <CardStage publicOnly />
         </WebGLGuard>
 
+        <div className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4 lg:grid-cols-6">
+          {[0, 1].map((i) => (
+            <div
+              key={i}
+              className="relative flex aspect-[2/3] flex-col items-center justify-center rounded-[14px] border border-dashed border-ink/25 bg-ink/[0.03] text-center"
+            >
+              <div className="font-serif text-[34px] leading-none text-ink/20">◆</div>
+              <div className="mt-3 font-mono text-[9px] uppercase tracking-[0.22em] text-ash">Sealed</div>
+              <div className="mt-1 font-mono text-[8px] uppercase tracking-[0.18em] text-ink/35">
+                {i === 0 ? "Tier 05" : "Tier 06"}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p className="mt-8 max-w-[46ch] font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-ash">
+          Only four credentials are public. The last two are earned in silence — no preview, no name,
+          no leak.
+        </p>
+
         <div className="mt-6 grid grid-cols-6 gap-2 border-t border-ink/15 pt-4">
-          {TIERS.map((tier) => (
+          {TIERS.slice(0, 4).map((tier) => (
             <div key={tier.key} className="text-center">
               <div className="font-mono text-[9px] uppercase tracking-[0.2em] text-ash">{tier.n}</div>
               <div className="mt-1 font-sans text-[11px] font-semibold uppercase tracking-[0.12em]">{tier.name}</div>

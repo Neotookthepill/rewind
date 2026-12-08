@@ -91,10 +91,13 @@ function Row({ children }: { children: React.ReactNode }) {
 export function CardStage({
   active,
   onSelect,
+  publicOnly,
 }: {
   active?: number;
   onSelect?: (i: number) => void;
+  publicOnly?: boolean;
 }) {
+  const tiers = publicOnly ? TIERS.slice(0, 4) : TIERS;
   const spacing = 1.62;
 
   return (
@@ -115,9 +118,9 @@ export function CardStage({
 
         <Suspense fallback={null}>
           <Row>
-            {TIERS.map((tier, i) => (
+            {tiers.map((tier, i) => (
               <group key={tier.key} onClick={() => onSelect?.(i)}>
-                <Card tier={tier} x={(i - 2.5) * spacing} />
+                <Card tier={tier} x={(i - (tiers.length - 1) / 2) * spacing} />
               </group>
             ))}
           </Row>

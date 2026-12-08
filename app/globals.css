@@ -2499,3 +2499,4 @@ body.theme-paper { background: transparent; }
 .ck-livechip .up{color:#d8ff3f}
 .ck-livechip .down{color:#ff563b}
 .ck-land-foot{display:flex;justify-content:space-between;align-items:center;padding:18px 30px;border-top:1px solid rgba(37,42,46,.8);position:relative;z-index:2;font:10px var(--ck-mono);letter-spacing:.16em;color:#5f686d;text-transform:uppercase}
+@keyframes ck-ceremony{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}

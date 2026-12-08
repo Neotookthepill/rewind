@@ -10,7 +10,7 @@ import { MobileCta } from "./MobileCta";
  */
 export function Chrome() {
   const pathname = usePathname();
-  const bare = pathname === "/" || pathname.startsWith("/terminal") || pathname.startsWith("/live");
+  const bare = pathname === "/" || pathname.startsWith("/terminal") || pathname.startsWith("/live") || pathname.startsWith("/run");
   if (bare) return null;
   return (
     <>
