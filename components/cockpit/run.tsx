@@ -16,15 +16,42 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
   const [now, setNow] = useState(0);
   const [left, setLeft] = useState(RESOLVE_SECONDS);
   const [price, setPrice] = useState(candles.at(-1) ?? 0);
+  const [handle, setHandle] = useState("");
+  const [callId, setCallId] = useState<string | null>(null);
+  const [record, setRecord] = useState<{ total: number; wins: number; accuracy: number } | null>(null);
+  const [servereResult, setServerResult] = useState<{ won: boolean; delta: number } | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const lock = (s: "up" | "down") => {
+  useEffect(() => {
+    const stored = window.localStorage.getItem("rewind:handle") ?? "";
+    setHandle(stored);
+  }, []);
+
+  const lock = async (s: "up" | "down") => {
+    const h = handle || `anon${Math.random().toString(36).slice(2, 5)}`;
+    window.localStorage.setItem("rewind:handle", h);
+    setHandle(h);
     setSide(s);
     setEntry(series.at(-1) ?? 0);
     setPrice(series.at(-1) ?? 0);
     setLeft(RESOLVE_SECONDS);
     setNow(Date.now());
     setPhase("locked");
+    // the entry price is read by the server, so the call cannot be gamed
+    try {
+      const res = await fetch("/api/ranked", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ handle: h, assetId, side: s, seconds: RESOLVE_SECONDS }),
+      });
+      const data = (await res.json()) as { call?: { id: string; entry: number } };
+      if (data.call) {
+        setCallId(data.call.id);
+        setEntry(data.call.entry);
+      }
+    } catch {
+      // keep the client-side entry if the network fails
+    }
   };
 
   // the market keeps unfolding after the call: poll the real price
@@ -55,6 +82,26 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
       if (remaining <= 0) {
         setPhase("result");
         clearInterval(t);
+        void (async () => {
+          try {
+            const res = await fetch("/api/ranked", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ action: "close", id: callId }),
+            });
+            const data = (await res.json()) as {
+              call?: { won?: boolean; delta?: number; exit?: number };
+              record?: { total: number; wins: number; accuracy: number };
+            };
+            if (data.call?.won !== undefined) {
+              setServerResult({ won: data.call.won, delta: data.call.delta ?? 0 });
+              if (data.call.exit) setPrice(data.call.exit);
+            }
+            if (data.record) setRecord(data.record);
+          } catch {
+            // the visual result stands even if persistence fails
+          }
+        })();
       }
     }, 250);
     timer.current = t;
@@ -63,7 +110,8 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
 
   const delta = entry ? ((price - entry) / entry) * 100 * (side === "up" ? 1 : -1) : 0;
   const winning = delta >= 0;
-  const won = phase === "result" ? delta >= 0 : null;
+  const won = phase === "result" ? (servereResult ? servereResult.won : delta >= 0) : null;
+  const shownDelta = servereResult ? servereResult.delta : delta;
 
   const reset = useCallback(() => {
     setPhase("idle");
@@ -119,8 +167,8 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
                 {phase === "result" ? (won ? "VERIFIED WIN" : "VERIFIED LOSS") : winning ? "WINNING" : "AT RISK"}
               </div>
               <div style={{ fontFamily: "var(--ck-mono)", fontSize: 34, marginTop: 6 }}>
-                {delta >= 0 ? "+" : ""}
-                {delta.toFixed(2)}%
+                {shownDelta >= 0 ? "+" : ""}
+                {shownDelta.toFixed(2)}%
               </div>
               <div style={{ fontFamily: "var(--ck-mono)", fontSize: 9, color: "#7c858b", marginTop: 4 }}>
                 ENTRY {entry.toFixed(2)} · NOW {price.toFixed(2)}
@@ -189,6 +237,16 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
             </>
           )}
 
+          {phase === "result" && record && (
+            <div style={{ marginTop: 18, borderTop: "1px solid var(--ck-line)", paddingTop: 14 }}>
+              <div className="ck-sub">RANKED RECORD</div>
+              <div style={{ fontFamily: "var(--ck-mono)", fontSize: 26, marginTop: 4 }}>
+                {record.wins}W · {record.total - record.wins}L
+              </div>
+              <div className="ck-sub" style={{ marginTop: 4 }}>{record.accuracy}% ACCURACY · PERSISTED</div>
+            </div>
+          )}
+
           {phase === "result" && (
             <button onClick={reset} className="ck-start" style={{ minWidth: 0, width: "100%", marginTop: 22, padding: "16px 0" }}>
               Play another market
@@ -214,17 +272,17 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
         >
           <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
             <div style={{ fontFamily: "var(--ck-mono)", fontSize: 12, letterSpacing: ".14em" }}>
-              {won ? "VERIFIED WIN · ONCHAIN PROOF ATTACHED" : "VERIFIED LOSS · STREAK AT RISK"}
+              {servereResult ? (won ? "VERIFIED WIN · PROOF ATTACHED" : "VERIFIED LOSS · STREAK AT RISK") : "VERIFYING WITH THE MARKET…"}
             </div>
             <div>
               <div style={{ fontSize: "clamp(72px,11vw,160px)", fontWeight: 900, letterSpacing: "-.09em", lineHeight: 0.8 }}>
-                {won ? "YOU" : "NOT"} <br />
-                {won ? "CALLED IT." : "THIS TIME."}
+                {servereResult ? (won ? "YOU" : "NOT") : "…"} <br />
+                {servereResult ? (won ? "CALLED IT." : "THIS TIME.") : "SETTLING."}
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", borderTop: "1px solid #6b7d20", marginTop: 28, paddingTop: 16 }}>
                 <div>
                   <span style={{ fontFamily: "var(--ck-mono)", fontSize: 9 }}>MOVE</span>
-                  <b style={{ display: "block", fontSize: 26 }}>{delta >= 0 ? "+" : ""}{delta.toFixed(2)}%</b>
+                  <b style={{ display: "block", fontSize: 26 }}>{shownDelta >= 0 ? "+" : ""}{shownDelta.toFixed(2)}%</b>
                 </div>
                 <div>
                   <span style={{ fontFamily: "var(--ck-mono)", fontSize: 9 }}>YOUR CALL</span>

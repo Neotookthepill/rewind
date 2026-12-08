@@ -97,8 +97,23 @@ export type Bet = {
   status: "open" | "won" | "lost";
 };
 
+export type RankedCall = {
+  id: string;
+  handle: string;
+  assetId: string;
+  side: "up" | "down";
+  entry: number;
+  exit?: number;
+  delta?: number;
+  won?: boolean;
+  startedAt: number;
+  expiresAt: number;
+  status: "open" | "closed";
+};
+
 export type DB = {
   runs: Record<string, RunRecord>;
   players: Record<string, PlayerRecord>;
   bets?: Record<string, Bet>;
+  ranked?: Record<string, RankedCall>;
 };
