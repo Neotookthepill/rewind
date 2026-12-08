@@ -14,11 +14,12 @@ const SEED_PATH = path.join(process.cwd(), "data", "db.seed.json");
 const BLOB_STORE = "rewind";
 const BLOB_KEY = "db";
 
-const empty = (): DB => ({ runs: {}, players: {} });
+const empty = (): DB => ({ runs: {}, players: {}, bets: {} });
 
 const normalize = (value: Partial<DB> | null | undefined): DB => ({
   runs: value?.runs ?? {},
   players: value?.players ?? {},
+  bets: value?.bets ?? {},
 });
 
 /** The bundled seed, so a cold deploy still has a populated wall. */

@@ -80,7 +80,25 @@ export type PlayerRecord = {
   runs: string[];
 };
 
+export type BetHorizon = 5 | 15 | 60 | 1440;
+
+export type Bet = {
+  id: string;
+  handle: string;
+  assetId: string;
+  symbol: string;
+  side: "up" | "down";
+  horizon: BetHorizon;
+  entry: number;
+  placedAt: number;
+  expiresAt: number;
+  exit?: number;
+  resolvedAt?: number;
+  status: "open" | "won" | "lost";
+};
+
 export type DB = {
   runs: Record<string, RunRecord>;
   players: Record<string, PlayerRecord>;
+  bets?: Record<string, Bet>;
 };

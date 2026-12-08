@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CandlestickSeries,
   HistogramSeries,
@@ -13,9 +13,16 @@ import {
 import type { Candle, LiveAsset } from "@/lib/live";
 
 const TIMEFRAMES = [
-  { label: "5 min", minutes: 5, horizon: 5 },
-  { label: "15 min", minutes: 15, horizon: 15 },
-  { label: "1 h", minutes: 60, horizon: 60 },
+  { label: "5 min", minutes: 5 },
+  { label: "15 min", minutes: 15 },
+  { label: "1 h", minutes: 60 },
+] as const;
+
+const HORIZONS = [
+  { value: 5, short: "5m" },
+  { value: 15, short: "15m" },
+  { value: 60, short: "1h" },
+  { value: 1440, short: "1d" },
 ] as const;
 
 type Bet = {
@@ -23,11 +30,13 @@ type Bet = {
   symbol: string;
   side: "up" | "down";
   entry: number;
-  expires: number;
+  expiresAt: number;
   horizon: number;
   status: "open" | "won" | "lost";
   exit?: number;
 };
+
+type Stats = { total: number; wins: number; open: number; accuracy: number } | null;
 
 function money(v: number) {
   if (v >= 1000) return v.toLocaleString("en-US", { maximumFractionDigits: 0 });
@@ -40,7 +49,11 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
   const [tf, setTf] = useState<(typeof TIMEFRAMES)[number]>(TIMEFRAMES[0]);
   const [candles, setCandles] = useState<Candle[]>([]);
   const [bets, setBets] = useState<Bet[]>([]);
+  const [stats, setStats] = useState<Stats>(null);
+  const [handle, setHandle] = useState("");
+  const [horizon, setHorizon] = useState<(typeof HORIZONS)[number]>(HORIZONS[0]);
   const [now, setNow] = useState(Date.now());
+  const [error, setError] = useState<string | null>(null);
 
   const box = useRef<HTMLDivElement | null>(null);
   const chart = useRef<IChartApi | null>(null);
@@ -131,46 +144,64 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
     return () => clearInterval(t);
   }, []);
 
-  // resolve bets
+  // handle comes from the run identity, so the record follows the player
   useEffect(() => {
-    const t = setInterval(() => {
-      setBets((prev) => {
-        if (!prev.some((b) => b.status === "open" && b.expires <= Date.now())) return prev;
-        return prev.map((b) => {
-          if (b.status !== "open" || b.expires > Date.now()) return b;
-          const price = assets.find((a) => a.symbol === b.symbol)?.price ?? b.entry;
-          const won = b.side === "up" ? price >= b.entry : price <= b.entry;
-          return { ...b, status: won ? "won" : "lost", exit: price };
-        });
-      });
-    }, 1000);
-    return () => clearInterval(t);
-  }, [assets]);
+    const stored = window.localStorage.getItem("rewind:handle") ?? "";
+    if (stored) setHandle(stored);
+  }, []);
 
-  function place(side: "up" | "down") {
-    const horizon = tf.horizon;
-    setBets((prev) => [
-      {
-        id: `${Date.now()}`,
-        symbol: asset.symbol,
-        side,
-        entry: asset.price,
-        expires: Date.now() + horizon * 60 * 1000,
-        horizon,
-        status: "open",
-      },
-      ...prev,
-    ]);
+  const refresh = useCallback(async () => {
+    if (!handle) return;
+    try {
+      const res = await fetch(`/api/bet?handle=${handle}`, { cache: "no-store" });
+      const data = (await res.json()) as { bets: Bet[]; stats: Stats };
+      setBets(data.bets ?? []);
+      setStats(data.stats ?? null);
+    } catch {
+      // keep the previous state on a transient failure
+    }
+  }, [handle]);
+
+  useEffect(() => {
+    if (!handle) return;
+    void refresh();
+    const t = setInterval(() => void refresh(), 15000);
+    return () => clearInterval(t);
+  }, [handle, refresh]);
+
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  async function place(side: "up" | "down") {
+    if (!handle) {
+      setError("Choose a handle first");
+      return;
+    }
+    setError(null);
+    try {
+      const res = await fetch("/api/bet", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          handle,
+          assetId: asset.id,
+          symbol: asset.symbol,
+          side,
+          horizon: horizon.value,
+        }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) setError(data.error ?? "Could not place the call");
+      await refresh();
+    } catch {
+      setError("Network error");
+    }
   }
 
-  const open = bets.filter((b) => b.status === "open");
+  const openBets = bets.filter((b) => b.status === "open");
   const closed = bets.filter((b) => b.status !== "open");
-  const wins = closed.filter((b) => b.status === "won").length;
-
-  const stats = useMemo(() => {
-    if (!closed.length) return null;
-    return { rate: Math.round((wins / closed.length) * 100), wins, total: closed.length };
-  }, [closed.length, wins]);
 
   return (
     <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-6 px-6 py-8 lg:grid-cols-[1fr_340px]">
@@ -237,13 +268,41 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
       <aside className="rounded-xl border border-ink/15 bg-[#faf7f0] p-4">
         <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-ash">Place a call</div>
         <div className="mt-2 font-serif text-[22px] leading-tight">
-          {asset.symbol} {tf.label === "1 h" ? "in one hour" : `in ${tf.label}`}
+          {asset.symbol} in {horizon.short}
         </div>
         <div className="mt-1 font-mono text-[11px] text-ink/55">
           Entry ${money(asset.price)} · resolves at candle close
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="mt-4 flex items-center gap-2">
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ash">@</span>
+          <input
+            value={handle}
+            onChange={(e) => {
+              const v = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 18);
+              setHandle(v);
+              window.localStorage.setItem("rewind:handle", v);
+            }}
+            placeholder="your handle"
+            className="w-full rounded-md border border-ink/15 bg-transparent px-2 py-1.5 font-mono text-[12px] outline-none focus:border-ink/40"
+          />
+        </div>
+
+        <div className="mt-3 flex gap-1">
+          {HORIZONS.map((h) => (
+            <button
+              key={h.value}
+              onClick={() => setHorizon(h)}
+              className={`flex-1 rounded px-2 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] ${
+                h.value === horizon.value ? "bg-ink text-paper" : "border border-ink/15 text-ink/60 hover:text-ink"
+              }`}
+            >
+              {h.short}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-3 grid grid-cols-2 gap-2">
           <button
             onClick={() => place("up")}
             className="rounded-lg bg-[#0f7a4f] py-3 text-[13px] font-semibold text-paper transition-transform hover:-translate-y-0.5"
@@ -258,14 +317,16 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
           </button>
         </div>
 
-        {open.length > 0 && (
+        {openBets.length > 0 && (
           <div className="mt-5">
             <div className="font-mono text-[9px] uppercase tracking-[0.2em] text-ash">Open</div>
             <div className="mt-2 space-y-2">
-              {open.map((b) => {
-                const left = Math.max(0, b.expires - now);
-                const mm = String(Math.floor(left / 60000)).padStart(2, "0");
+              {openBets.map((b) => {
+                const left = Math.max(0, b.expiresAt - now);
+                const hh = Math.floor(left / 3600000);
+                const mm = String(Math.floor((left % 3600000) / 60000)).padStart(2, "0");
                 const ss = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
+                const label = hh > 0 ? `${hh}h ${mm}m` : `${mm}:${ss}`;
                 return (
                   <div key={b.id} className="flex items-center justify-between rounded-lg border border-ink/10 px-3 py-2">
                     <div>
@@ -274,7 +335,7 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
                       </div>
                       <div className="font-mono text-[9px] text-ash">entry ${money(b.entry)}</div>
                     </div>
-                    <div className="font-mono text-[13px] tabular-nums">{mm}:{ss}</div>
+                    <div className="font-mono text-[13px] tabular-nums">{label}</div>
                   </div>
                 );
               })}
@@ -286,7 +347,7 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
           <div className="mt-5">
             <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.2em] text-ash">
               <span>Resolved</span>
-              {stats && <span>{stats.rate}% · {stats.wins}/{stats.total}</span>}
+              {stats && <span>{stats.accuracy}% · {stats.wins}/{stats.total}</span>}
             </div>
             <div className="mt-2 space-y-1">
               {closed.slice(0, 6).map((b) => (
@@ -302,6 +363,8 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
             </div>
           </div>
         )}
+
+        {error && <div className="mt-3 font-mono text-[10px] text-[#c8341a]">{error}</div>}
 
         <p className="mt-5 border-t border-ink/10 pt-3 font-mono text-[9px] leading-relaxed text-ash">
           No money at stake. Every call is timestamped and resolved from CoinGecko prices, so a track
