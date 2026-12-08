@@ -1,78 +1,80 @@
-import { getChallenge } from "@/lib/data";
-import { getLeaderboard } from "@/lib/runs";
-import { dateLabel, dayLabel } from "@/lib/format";
-import { utcToday } from "@/lib/seed";
-import { readDB } from "@/lib/store";
-import { CockpitTerminal } from "@/components/cockpit/terminal";
+import Link from "next/link";
+import { liveAssets } from "@/lib/live";
+import { CandleCurtain } from "@/components/cockpit/curtain";
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
-  const today = utcToday();
-  const built = getChallenge(today);
-  let day = await getLeaderboard("day", today);
-  const all = await getLeaderboard("all", today);
+function money(v: number) {
+  if (v >= 1000) return v.toLocaleString("en-US", { maximumFractionDigits: 0 });
+  if (v >= 1) return v.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  return v.toPrecision(4);
+}
 
-  // before the first run of the day, show the last session that actually happened
-  if (day.players === 0) {
-    const db = await readDB();
-    const dates = Object.values(db.runs)
-      .map((r) => r.date)
-      .filter((d) => d <= today)
-      .sort();
-    const last = dates[dates.length - 1];
-    if (last) day = await getLeaderboard("day", last);
-  }
-
-  const dayRows = day.scope === "day" ? day.rows : [];
-  const allRows = all.scope === "all" ? all.rows : [];
-  const player = allRows[0] ?? null;
-
-  const windowLabel = built
-    ? `${dayLabel(built.challenge.windowStart)} → ${dayLabel(built.challenge.windowEnd)}`
-    : "—";
-
-  const feed = dayRows.map((r) => ({
-    handle: r.handle,
-    runId: r.runId,
-    score: r.score,
-    symbol: r.symbol,
-    alpha: r.alpha,
-    category: r.category,
-  }));
+export default async function Landing() {
+  const assets = await liveAssets().catch(() => []);
+  const btc = assets[0];
+  const curtain = assets.length ? [...btc.spark, ...assets.slice(1, 3).flatMap((a) => a.spark)].slice(-140) : [];
 
   return (
-    <CockpitTerminal
-      player={
-        player
-          ? {
-              handle: player.handle,
-              rating: player.rating,
-              rank: player.rank,
-              tierKey: player.tierKey,
-              tier: player.tier,
-              runs: player.runs,
-              wins: player.wins,
-              streak: player.streak,
-            }
-          : null
-      }
-      ladder={allRows.slice(0, 6).map((r) => ({
-        handle: r.handle,
-        rating: r.rating,
-        rank: r.rank,
-        tierKey: r.tierKey,
-        tier: r.tier,
-        runs: r.runs,
-        wins: r.wins,
-        streak: r.streak,
-      }))}
-      feed={feed}
-      date={dateLabel(today)}
-      window={windowLabel}
-      candles={built?.challenge.candles ?? []}
-      players={day.players}
-      challengeScore={dayRows[0]?.score ?? 0}
-    />
+    <div className="ck-root" style={{ position: "relative", display: "block", overflow: "visible", height: "auto", minHeight: "100vh" }}>
+      <CandleCurtain candles={curtain.length ? curtain : [40, 46, 42, 51, 55, 49, 58, 62, 57, 66, 70, 64, 72, 78, 74, 82, 88, 84, 92, 96]} />
+
+      <div className="ck-land">
+        <header className="ck-land-top">
+          <div className="ck-logo">
+            <span className="ck-mark"><i /><i /><i /></span>REWIND
+          </div>
+          <nav className="ck-land-nav">
+            <a href="#experience">Experience</a>
+            <Link href="/cards">Credentials</Link>
+            <Link href="/leaderboard?scope=all">Proof</Link>
+            <Link href="/live">Rivals</Link>
+          </nav>
+          <Link href="/terminal" className="ck-land-cta">Enter terminal</Link>
+        </header>
+
+        <main className="ck-land-main">
+          <div className="ck-livechip">
+            <span className="ck-dot" />
+            <span>LIVE MARKET</span>
+            {btc ? (
+              <>
+                <b>{btc.symbol} / USD</b>
+                <b>${money(btc.price)}</b>
+                <span className={btc.change24h >= 0 ? "up" : "down"}>
+                  {btc.change24h >= 0 ? "+" : ""}
+                  {btc.change24h.toFixed(2)}%
+                </span>
+                <span>· COINGECKO</span>
+              </>
+            ) : (
+              <span>MARKET REPLAY</span>
+            )}
+          </div>
+
+          <div className="ck-kicker"><i />Read markets · climb ranks · play again</div>
+
+          <h1>
+            The market
+            <span>remembers.</span>
+          </h1>
+
+          <p className="ck-land-lead">
+            An endless stream of hidden historic markets. Play ranked runs, challenge rivals and
+            build a permanent trading identity.
+          </p>
+
+          <div className="ck-land-actions">
+            <Link href="/play" className="ck-land-cta">Enter the arena</Link>
+            <Link href="/terminal" className="ck-ghost">See the game</Link>
+          </div>
+        </main>
+
+        <footer className="ck-land-foot">
+          <span>Scroll to enter the arena</span>
+          <span>Data by CoinGecko · Anchored on Solana</span>
+        </footer>
+      </div>
+    </div>
   );
 }

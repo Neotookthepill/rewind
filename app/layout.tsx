@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Atmosphere } from "@/components/atmosphere";
-import { Nav } from "@/components/Nav";
-import { MobileCta } from "@/components/MobileCta";
+import { Chrome } from "@/components/chrome";
 
 export const metadata: Metadata = {
   title: "Rewind — prove you can trade",
@@ -27,9 +26,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="theme-paper">
         <Atmosphere />
-        <Nav />
+        <Chrome />
         <main>{children}</main>
-        <MobileCta />
       </body>
     </html>
   );
