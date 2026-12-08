@@ -171,79 +171,93 @@ export function Game({ challenge }: { challenge: GameChallenge }) {
 
       <div className="play-body">
         <div className="chart-box" style={{ minHeight: 440 }}>
-          <PriceChart theme="paper" candles={challenge.candles} progress={cursor - 1} markers={markers} height={440} />
+          <PriceChart theme="paper" candles={challenge.candles} progress={phase === "intro" ? challenge.candles.length - 1 : cursor - 1} markers={phase === "intro" ? [] : markers} height={440} />
           {phase === "intro" && <div className="chart-scan" aria-hidden />}
 
           {phase !== "running" && (
-            <div className="overlay">
-              <div className="overlay-card">
+            <div className={phase === "intro" ? "overlay play-intro" : "overlay"}>
+              <div className={phase === "intro" ? "play-intro-card" : "overlay-card"}>
                 {phase === "intro" && (
                   <>
-                    <div className="eyebrow">Unknown asset · {challenge.category}</div>
-                    <h2 className="mt-8">90 days. 90 seconds.</h2>
-                    <p>
-                      You start with $1,000. The tape is real market history, one day per second. You
-                      are either in or out — nothing else.
-                    </p>
-                    <div className="rules">
-                      <div className="rule">
-                        <span className="n">01</span>
-                        <span>
-                          <b>Space</b> or the toggle switches between cash and long. 10 bps fee per
-                          switch.
-                        </span>
+                    <div>
+                      <div className="eyebrow">
+                        {challenge.category} · anonymous tape
                       </div>
-                      <div className="rule">
-                        <span className="n">02</span>
-                        <span>
-                          Your score compares your equity to <b>buy &amp; hold</b> and to a
-                          perfect-foresight oracle.
-                        </span>
+                      <h2 className="play-intro-title">
+                        Ninety days. <em>Ninety seconds.</em>
+                      </h2>
+                      <p className="play-intro-lead">
+                        You start with $1,000. One real market day per second, and the asset stays
+                        hidden until the end. In or out — nothing else.
+                      </p>
+
+                      <div className="play-intro-rules">
+                        <div className="play-intro-rule">
+                          <span className="n">01</span>
+                          <span><b>Space</b> switches between cash and long. Ten basis points per switch.</span>
+                        </div>
+                        <div className="play-intro-rule">
+                          <span className="n">02</span>
+                          <span>You are scored against <b>buy &amp; hold</b> and against a perfect-foresight oracle.</span>
+                        </div>
+                        <div className="play-intro-rule">
+                          <span className="n">03</span>
+                          <span>Everyone plays the same tape. No deposit, no second opinion.</span>
+                        </div>
                       </div>
-                      <div className="rule">
-                        <span className="n">03</span>
-                        <span>
-                          The asset stays hidden until the end. Everyone plays the same 90 days.
-                        </span>
+
+                      <div style={{ display: "flex", gap: 10, marginTop: 22, flexWrap: "wrap" }}>
+                        <input
+                          id="handle"
+                          value={handle}
+                          onChange={(event) => {
+                            setHandle(event.target.value);
+                            handleRef.current = event.target.value;
+                          }}
+                          onFocus={() => setTouched(false)}
+                          spellCheck={false}
+                          autoComplete="off"
+                          placeholder="trader tag"
+                          style={{
+                            flex: "1 1 180px",
+                            height: 48,
+                            borderRadius: 11,
+                            border: `1px solid ${touched ? "var(--red)" : "var(--line-strong)"}`,
+                            background: "var(--panel)",
+                            color: "var(--text)",
+                            padding: "0 14px",
+                            fontFamily: "var(--mono)",
+                            fontSize: 13,
+                            outline: "none",
+                          }}
+                        />
+                        <button
+                          className="btn btn-primary"
+                          style={{ flex: "0 0 auto", height: 48, padding: "0 26px" }}
+                          onClick={begin}
+                        >
+                          Start the run →
+                        </button>
                       </div>
+                      {touched && (
+                        <p style={{ color: "var(--red)", fontSize: 12, marginTop: 8 }}>
+                          2-20 characters: a-z, 0-9, _ or -
+                        </p>
+                      )}
                     </div>
 
-                    <label className="eyebrow" htmlFor="handle" style={{ display: "block", marginBottom: 6 }}>
-                      Trader tag
-                    </label>
-                    <input
-                      id="handle"
-                      value={handle}
-                      onChange={(event) => {
-                        setHandle(event.target.value);
-                        handleRef.current = event.target.value;
-                      }}
-                      onFocus={() => setTouched(false)}
-                      spellCheck={false}
-                      autoComplete="off"
-                      style={{
-                        width: "100%",
-                        height: 42,
-                        borderRadius: 9,
-                        border: `1px solid ${touched ? "var(--red)" : "var(--line-strong)"}`,
-                        background: "var(--panel)",
-                        color: "var(--text)",
-                        padding: "0 12px",
-                        fontFamily: "var(--mono)",
-                        fontSize: 13,
-                        outline: "none",
-                        marginBottom: 14,
-                      }}
-                    />
-                    {touched && (
-                      <p style={{ color: "var(--red)", fontSize: 12, marginBottom: 10 }}>
-                        2-20 characters: a-z, 0-9, _ or -
-                      </p>
-                    )}
+                    <div className="play-intro-seal">
+                      <div className="lock">◆</div>
+                      <div className="tag">Asset sealed</div>
+                      <div className="value">Unknown</div>
+                      <div className="tag" style={{ marginTop: 14 }}>Window</div>
+                      <div className="value" style={{ fontSize: 17 }}>
+                        {dayLabel(challenge.windowStart)} → {dayLabel(challenge.windowEnd)}
+                      </div>
+                      <div className="tag" style={{ marginTop: 14 }}>Length</div>
+                      <div className="value" style={{ fontSize: 17 }}>90 trading days</div>
+                    </div>
 
-                    <button className="btn btn-primary" style={{ width: "100%" }} onClick={begin}>
-                      Start the run
-                    </button>
                   </>
                 )}
 
