@@ -2154,3 +2154,8 @@ body.theme-paper .empty {
 .tcard__stats > div + div {
   border-left: 1px solid var(--edge);
 }
+
+@keyframes rewind-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.25); }
+}

@@ -11,6 +11,7 @@ import {
   type UTCTimestamp,
 } from "lightweight-charts";
 import type { Candle, LiveAsset } from "@/lib/live";
+import { LiveIntro } from "./live-intro";
 
 const TIMEFRAMES = [
   { label: "5 min", minutes: 5 },
@@ -54,6 +55,7 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
   const [horizon, setHorizon] = useState<(typeof HORIZONS)[number]>(HORIZONS[0]);
   const [now, setNow] = useState(Date.now());
   const [error, setError] = useState<string | null>(null);
+  const [intro, setIntro] = useState(true);
 
   const box = useRef<HTMLDivElement | null>(null);
   const chart = useRef<IChartApi | null>(null);
@@ -79,8 +81,16 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
   useEffect(() => {
     if (!box.current) return;
     const c = createChart(box.current, {
-      layout: { background: { color: "transparent" }, textColor: "#6e685e", fontFamily: "JetBrains Mono, monospace", fontSize: 10 },
-      grid: { vertLines: { color: "rgba(11,11,12,0.05)" }, horzLines: { color: "rgba(11,11,12,0.05)" } },
+      layout: {
+        background: { color: "transparent" },
+        textColor: "#6e685e",
+        fontFamily: "JetBrains Mono, monospace",
+        fontSize: 10,
+      },
+      grid: {
+        vertLines: { color: "rgba(11,11,12,0.045)", style: LineStyle.Dotted },
+        horzLines: { color: "rgba(11,11,12,0.045)", style: LineStyle.Dotted },
+      },
       rightPriceScale: { borderColor: "rgba(11,11,12,0.12)" },
       timeScale: { borderColor: "rgba(11,11,12,0.12)", timeVisible: true, secondsVisible: false },
       crosshair: {
@@ -144,6 +154,17 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
     return () => clearInterval(t);
   }, []);
 
+  // rendered on the server too, so the opening beat is never missed
+  useEffect(() => {
+    try {
+      // ?intro=1 always replays it (used for the demo capture)
+      const forced = new URLSearchParams(window.location.search).get("intro") === "1";
+      if (!forced && sessionStorage.getItem("rewind:intro") === "seen") setIntro(false);
+    } catch {
+      // storage blocked: keep the intro
+    }
+  }, []);
+
   // handle comes from the run identity, so the record follows the player
   useEffect(() => {
     const stored = window.localStorage.getItem("rewind:handle") ?? "";
@@ -204,6 +225,18 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
   const closed = bets.filter((b) => b.status !== "open");
 
   return (
+    <>
+      {intro && (
+        <LiveIntro
+          symbol={asset.symbol}
+          name={asset.name}
+          horizon={horizon.short}
+          onDone={() => {
+            sessionStorage.setItem("rewind:intro", "seen");
+            setIntro(false);
+          }}
+        />
+      )}
     <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-6 px-6 py-8 lg:grid-cols-[1fr_340px]">
       <div>
         {/* asset strip */}
@@ -255,7 +288,19 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
           </div>
         </div>
 
-        <div ref={box} className="mt-4 h-[420px] w-full" />
+        <div className="relative mt-4 overflow-hidden rounded-xl border border-ink/10">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.55]"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(to bottom, rgba(11,11,12,0.035) 0 1px, transparent 1px 38px)",
+            }}
+          />
+          <div className="pointer-events-none absolute -left-6 top-1/2 -translate-y-1/2 select-none font-serif text-[190px] leading-none text-ink/[0.045]">
+            {asset.symbol}
+          </div>
+          <div ref={box} className="relative h-[440px] w-full" />
+        </div>
 
         <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 font-mono text-[9px] uppercase tracking-[0.16em] text-ash">
           <span>Source · CoinGecko</span>
@@ -372,5 +417,6 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
         </p>
       </aside>
     </div>
+    </>
   );
 }
