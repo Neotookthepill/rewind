@@ -1,4 +1,5 @@
 import { readDB, withDB } from "./store";
+import { tierFor } from "./engine";
 import type { RankedCall } from "./types";
 
 const PRO = process.env.COINGECKO_API_KEY
@@ -67,8 +68,50 @@ export async function closeRanked(id: string): Promise<RankedCall | null> {
     c.status = "closed";
   });
 
+  // the call moves the rating: base points plus a magnitude bonus
+  const won = delta >= 0;
+  const magnitude = Math.min(28, Math.abs(delta) * 12);
+  const points = Math.round(won ? 12 + magnitude : -(12 + magnitude * 0.6));
+
+  await withDB((db) => {
+    const player = db.players[call.handle] ?? {
+      handle: call.handle,
+      createdAt: new Date().toISOString(),
+      lastPlayedAt: new Date().toISOString(),
+      streak: 0,
+      runs: [],
+    };
+    const rating = (player.rankedRating ?? 1000) + points;
+    const streak = won ? (player.rankedStreak ?? 0) + 1 : 0;
+    player.rankedRating = rating;
+    player.rankedStreak = streak;
+    player.rankedBestStreak = Math.max(player.rankedBestStreak ?? 0, streak);
+    player.lastPlayedAt = new Date().toISOString();
+    db.players[call.handle] = player;
+  });
+
   const after = await readDB();
   return after.ranked?.[id] ?? null;
+}
+
+export async function rankedStanding(handle: string) {
+  const db = await readDB();
+  const player = db.players[handle];
+  const calls = Object.values(db.ranked ?? {}).filter((c) => c.handle === handle && c.status === "closed");
+  const wins = calls.filter((c) => c.won).length;
+  const rating = player?.rankedRating ?? 1000;
+  const streak = player?.rankedStreak ?? 0;
+  const tier = tierFor(rating, calls.length);
+  return {
+    rating,
+    streak,
+    bestStreak: player?.rankedBestStreak ?? 0,
+    total: calls.length,
+    wins,
+    accuracy: calls.length ? Math.round((wins / calls.length) * 100) : 0,
+    tier: tier.label,
+    tierKey: tier.key,
+  };
 }
 
 export async function rankedRecord(handle: string) {

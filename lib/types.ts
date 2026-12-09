@@ -78,6 +78,10 @@ export type PlayerRecord = {
   lastPlayedAt: string;
   streak: number;
   runs: string[];
+  /** ranked call ledger, kept separate from the historic runs */
+  rankedRating?: number;
+  rankedStreak?: number;
+  rankedBestStreak?: number;
 };
 
 export type BetHorizon = 5 | 15 | 60 | 1440;

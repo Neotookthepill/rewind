@@ -20,6 +20,8 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
   const [callId, setCallId] = useState<string | null>(null);
   const [record, setRecord] = useState<{ total: number; wins: number; accuracy: number } | null>(null);
   const [servereResult, setServerResult] = useState<{ won: boolean; delta: number } | null>(null);
+  const [standing, setStanding] = useState<{ rating: number; streak: number; tier: string; tierKey: string } | null>(null);
+  const [before, setBefore] = useState<{ rating: number; tierKey: string } | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -44,11 +46,15 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ handle: h, assetId, side: s, seconds: RESOLVE_SECONDS }),
       });
-      const data = (await res.json()) as { call?: { id: string; entry: number } };
+      const data = (await res.json()) as {
+        call?: { id: string; entry: number };
+        standing?: { rating: number; tierKey: string };
+      };
       if (data.call) {
         setCallId(data.call.id);
         setEntry(data.call.entry);
       }
+      if (data.standing) setBefore({ rating: data.standing.rating, tierKey: data.standing.tierKey });
     } catch {
       // keep the client-side entry if the network fails
     }
@@ -92,12 +98,14 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
             const data = (await res.json()) as {
               call?: { won?: boolean; delta?: number; exit?: number };
               record?: { total: number; wins: number; accuracy: number };
+              standing?: { rating: number; streak: number; tier: string; tierKey: string };
             };
             if (data.call?.won !== undefined) {
               setServerResult({ won: data.call.won, delta: data.call.delta ?? 0 });
               if (data.call.exit) setPrice(data.call.exit);
             }
             if (data.record) setRecord(data.record);
+            if (data.standing) setStanding(data.standing);
           } catch {
             // the visual result stands even if persistence fails
           }
@@ -262,8 +270,8 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
             position: "fixed",
             inset: 0,
             zIndex: 120,
-            background: won ? "#d8ff3f" : "#ff563b",
-            color: "#080a0b",
+            background: !servereResult ? "#101315" : won ? "#d8ff3f" : "#ff563b",
+            color: !servereResult ? "#f4f3ec" : "#080a0b",
             display: "grid",
             gridTemplateColumns: "1.2fr .8fr",
             padding: "6vw",
@@ -279,7 +287,7 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
                 {servereResult ? (won ? "YOU" : "NOT") : "…"} <br />
                 {servereResult ? (won ? "CALLED IT." : "THIS TIME.") : "SETTLING."}
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", borderTop: "1px solid #6b7d20", marginTop: 28, paddingTop: 16 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", borderTop: `1px solid ${servereResult ? "#6b7d20" : "#252a2e"}`, marginTop: 28, paddingTop: 16 }}>
                 <div>
                   <span style={{ fontFamily: "var(--ck-mono)", fontSize: 9 }}>MOVE</span>
                   <b style={{ display: "block", fontSize: 26 }}>{shownDelta >= 0 ? "+" : ""}{shownDelta.toFixed(2)}%</b>
@@ -292,6 +300,18 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
                   <span style={{ fontFamily: "var(--ck-mono)", fontSize: 9 }}>ENTRY</span>
                   <b style={{ display: "block", fontSize: 26 }}>{entry.toFixed(2)}</b>
                 </div>
+                <div>
+                  <span style={{ fontFamily: "var(--ck-mono)", fontSize: 9 }}>RATING</span>
+                  <b style={{ display: "block", fontSize: 26 }}>
+                    {standing ? standing.rating.toLocaleString("en-US") : "—"}
+                    {standing && before ? (
+                      <span style={{ fontSize: 13, marginLeft: 6 }}>
+                        {standing.rating - before.rating >= 0 ? "+" : ""}
+                        {standing.rating - before.rating}
+                      </span>
+                    ) : null}
+                  </b>
+                </div>
               </div>
             </div>
           </div>
@@ -300,6 +320,11 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/cards/legendary.webp" alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             </div>
+            {standing && before && standing.tierKey !== before.tierKey && (
+              <div style={{ fontFamily: "var(--ck-mono)", fontSize: 12, letterSpacing: ".14em", textAlign: "center" }}>
+                TIER UP · {standing.tier.toUpperCase()}
+              </div>
+            )}
             <Link href="/terminal" className="ck-ghost" style={{ borderColor: "#080a0b", color: "#080a0b" }}>
               Back to terminal
             </Link>
