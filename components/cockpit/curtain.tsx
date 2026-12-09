@@ -28,7 +28,7 @@ export function CandleCurtain({ candles }: { candles: number[] }) {
       const pad = 60;
       const y = (v: number) => h - pad - ((v - min) / span) * (h - pad * 2);
       const step = w / candles.length;
-      const bw = Math.max(6, step * 0.44);
+      const bw = Math.max(4, step * 0.34);
 
       candles.forEach((v, i) => {
         const prev = i === 0 ? v : candles[i - 1];
@@ -41,7 +41,7 @@ export function CandleCurtain({ candles }: { candles: number[] }) {
         grad.addColorStop(1, up ? "rgba(216,255,63,0.12)" : "rgba(255,86,59,0.12)");
         ctx.fillStyle = grad;
         ctx.fillRect(x - bw / 2, top, bw, Math.max(3, bottom - top));
-        ctx.fillRect(x - 1, top - 26, 2, bottom - top + 52);
+        ctx.fillRect(x - 1, top - 18, 2, bottom - top + 36);
       });
     };
     draw();

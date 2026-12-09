@@ -14,7 +14,8 @@ function money(v: number) {
 export default async function Landing() {
   const assets = await liveAssets().catch(() => []);
   const btc = assets[0];
-  const curtain = assets.length ? [...btc.spark, ...assets.slice(1, 3).flatMap((a) => a.spark)].slice(-140) : [];
+  // one series only: mixing assets produces meaningless jumps
+  const curtain = btc?.spark?.length ? btc.spark : [];
 
   return (
     <div className="ck-root" style={{ position: "relative", display: "block", overflow: "visible", height: "auto", minHeight: "100vh" }}>
