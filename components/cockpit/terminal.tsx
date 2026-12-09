@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { CockpitChart } from "./chart";
 import { SessionClock } from "./clock";
+import { LiveTape } from "./live-tape";
+import { LiveFeed } from "./live-feed";
 
 const FACE: Record<string, string> = {
   common: "/cards/common.webp",
@@ -49,6 +51,7 @@ export function CockpitTerminal({
   candles,
   players,
   challengeScore,
+  tapeQuotes,
 }: {
   player: TerminalPlayer | null;
   ladder: TerminalPlayer[];
@@ -58,6 +61,7 @@ export function CockpitTerminal({
   candles: number[];
   players: number;
   challengeScore: number;
+  tapeQuotes: { id: string; symbol: string; price: number; change24h: number }[];
 }) {
   const next = player ? TIER_NEXT[player.tierKey] ?? 1290 : 1040;
   const progress = player ? Math.min(100, (player.rating / next) * 100) : 0;
@@ -84,20 +88,12 @@ export function CockpitTerminal({
         </div>
       </header>
 
-      <div className="ck-tape">
-        <div className="ck-tape-track">
-          {[0, 1].map((k) => (
-            <span key={k} style={{ display: "flex", gap: 36 }}>
-              <span><b>BTC</b> live <i className="up">trading</i></span>
-              <span><b>{players}</b> traders played today</span>
-              <span><b>{challengeScore.toFixed(1)}</b> top score today</span>
-              <span><b>{window}</b> sealed tape</span>
-              <span><b>SOLANA</b> <i className="up">anchored</i></span>
-              <span><b>90s</b> one run each</span>
-            </span>
-          ))}
-        </div>
-      </div>
+      <LiveTape
+        initial={tapeQuotes}
+        players={players}
+        topScore={challengeScore}
+        window={window}
+      />
 
       <div className="ck-work">
         {/* identity */}
@@ -207,27 +203,7 @@ export function CockpitTerminal({
         {/* social */}
         <aside className="ck-right">
           <div className="ck-sec">Live proof feed <b>LIVE</b></div>
-          <div className="ck-feed">
-            {feed.slice(0, 4).map((f) => (
-              <article key={f.runId} className="ck-event">
-                <div className="ck-avatar">{f.handle.slice(0, 2).toUpperCase()}</div>
-                <div>
-                  <div className="ck-ehead">
-                    <b>@{f.handle}</b>
-                    <time>today</time>
-                  </div>
-                  <p>
-                    Called <b>{f.alpha >= 0 ? "LONG" : "CASH"}</b> on {f.symbol} ·{" "}
-                    <span className={f.alpha >= 0 ? "ck-gain" : "ck-loss"}>
-                      {f.score.toFixed(1)} pts
-                    </span>
-                  </p>
-                  <span className="ck-proof">VERIFIED RUN #{f.runId.slice(0, 6)}</span>
-                </div>
-              </article>
-            ))}
-            {feed.length === 0 && <div className="ck-sub">No run today yet. Be the first.</div>}
-          </div>
+          <LiveFeed initial={feed} />
 
           <div style={{ marginTop: 18 }}>
             <div className="ck-sec">Around your rank <span>GLOBAL</span></div>

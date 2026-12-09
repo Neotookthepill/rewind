@@ -9,7 +9,7 @@ function money(v: number) {
 }
 
 export function LiveChip({ initial }: { initial: Quote[] }) {
-  const { quotes, dir, ts } = useQuotes(initial, 10000);
+  const { quotes, dir, ts, age } = useQuotes(initial, 8000);
   const btc = quotes[0];
 
   return (
@@ -26,7 +26,7 @@ export function LiveChip({ initial }: { initial: Quote[] }) {
             {btc.change24h >= 0 ? "+" : ""}
             {btc.change24h.toFixed(2)}%
           </span>
-          <span>· COINGECKO{ts ? ` · ${new Date(ts).toLocaleTimeString("en-GB")}` : ""}</span>
+          <span>· COINGECKO{ts ? ` · ${age}s AGO` : ""}</span>
         </>
       )}
     </div>

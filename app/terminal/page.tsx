@@ -4,6 +4,7 @@ import { dateLabel, dayLabel } from "@/lib/format";
 import { utcToday } from "@/lib/seed";
 import { readDB } from "@/lib/store";
 import { CockpitTerminal } from "@/components/cockpit/terminal";
+import { liveAssets } from "@/lib/live";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,8 @@ export default async function TerminalPage() {
   const windowLabel = built
     ? `${dayLabel(built.challenge.windowStart)} → ${dayLabel(built.challenge.windowEnd)}`
     : "—";
+
+  const quotes = await liveAssets().catch(() => []);
 
   const feed = dayRows.map((r) => ({
     handle: r.handle,
@@ -73,6 +76,7 @@ export default async function TerminalPage() {
       candles={built?.challenge.candles ?? []}
       players={day.players}
       challengeScore={dayRows[0]?.score ?? 0}
+      tapeQuotes={quotes.map((a) => ({ id: a.id, symbol: a.symbol, price: a.price, change24h: a.change24h }))}
     />
   );
 }

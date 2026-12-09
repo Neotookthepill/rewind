@@ -12,6 +12,7 @@ export function useQuotes(initial: Quote[], intervalMs = 12000) {
   const [quotes, setQuotes] = useState(initial);
   const [dir, setDir] = useState<Record<string, "up" | "down">>({});
   const [ts, setTs] = useState(0);
+  const [age, setAge] = useState(0);
   const prev = useRef<Record<string, number>>({});
 
   useEffect(() => {
@@ -43,5 +44,13 @@ export function useQuotes(initial: Quote[], intervalMs = 12000) {
     };
   }, [intervalMs]);
 
-  return { quotes, dir, ts };
+  // a visible heartbeat: proves the feed is being pulled, even when the
+  // exchange price has not moved yet (CoinGecko caches ~60s)
+  useEffect(() => {
+    if (!ts) return;
+    const t = setInterval(() => setAge(Math.floor((Date.now() - ts) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, [ts]);
+
+  return { quotes, dir, ts, age };
 }
