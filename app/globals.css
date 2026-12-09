@@ -2500,3 +2500,6 @@ body.theme-paper { background: transparent; }
 .ck-livechip .down{color:#ff563b}
 .ck-land-foot{display:flex;justify-content:space-between;align-items:center;padding:18px 30px;border-top:1px solid rgba(37,42,46,.8);position:relative;z-index:2;font:10px var(--ck-mono);letter-spacing:.16em;color:#5f686d;text-transform:uppercase}
 @keyframes ck-ceremony{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes ck-curtain-drift{0%{transform:translate3d(0,0,0) scale(1.04)}50%{transform:translate3d(-14px,-6px,0) scale(1.06)}100%{transform:translate3d(0,0,0) scale(1.04)}}
+.ck-curtain{animation:ck-curtain-drift 26s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.ck-curtain{animation:none}}

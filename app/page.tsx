@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { liveAssets } from "@/lib/live";
 import { CandleCurtain } from "@/components/cockpit/curtain";
+import { LiveChip } from "@/components/cockpit/live-chip";
 
 export const dynamic = "force-dynamic";
 
@@ -34,23 +35,9 @@ export default async function Landing() {
         </header>
 
         <main className="ck-land-main">
-          <div className="ck-livechip">
-            <span className="ck-dot" />
-            <span>LIVE MARKET</span>
-            {btc ? (
-              <>
-                <b>{btc.symbol} / USD</b>
-                <b>${money(btc.price)}</b>
-                <span className={btc.change24h >= 0 ? "up" : "down"}>
-                  {btc.change24h >= 0 ? "+" : ""}
-                  {btc.change24h.toFixed(2)}%
-                </span>
-                <span>· COINGECKO</span>
-              </>
-            ) : (
-              <span>MARKET REPLAY</span>
-            )}
-          </div>
+          <LiveChip
+            initial={assets.map((a) => ({ id: a.id, symbol: a.symbol, price: a.price, change24h: a.change24h }))}
+          />
 
           <div className="ck-kicker"><i />Read markets · climb ranks · play again</div>
 

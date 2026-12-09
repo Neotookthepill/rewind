@@ -12,6 +12,7 @@ import {
 } from "lightweight-charts";
 import type { Candle, LiveAsset } from "@/lib/live";
 import { LiveIntro } from "./live-intro";
+import { useQuotes } from "./cockpit/use-quotes";
 
 const TIMEFRAMES = [
   { label: "5 min", minutes: 5 },
@@ -65,7 +66,15 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
   const chart = useRef<IChartApi | null>(null);
   const series = useRef<ISeriesApi<"Candlestick"> | null>(null);
   const vol = useRef<ISeriesApi<"Histogram"> | null>(null);
-  const asset = assets[active];
+  const { quotes } = useQuotes(
+    assets.map((a) => ({ id: a.id, symbol: a.symbol, price: a.price, change24h: a.change24h })),
+    10000,
+  );
+  const liveAssets = assets.map((a) => {
+    const q = quotes.find((x) => x.id === a.id);
+    return q ? { ...a, price: q.price, change24h: q.change24h } : a;
+  });
+  const asset = liveAssets[active];
 
   // load candles for the active asset + timeframe
   useEffect(() => {
@@ -313,7 +322,7 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
       <div className="mx-auto flex h-[calc(100vh-64px)] max-w-[1500px] flex-col px-6 py-4">
         {/* asset chips */}
         <div className="flex flex-wrap gap-2">
-          {assets.map((a, i) => (
+          {liveAssets.map((a, i) => (
             <button
               key={a.id}
               onClick={() => setActive(i)}
@@ -402,7 +411,7 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
                   const left = Math.max(0, b.expiresAt - now);
                   const total = b.horizon * 60000;
                   const done = Math.min(1, 1 - left / total);
-                  const live = assets.find((a) => a.symbol === b.symbol)?.price ?? b.entry;
+                  const live = liveAssets.find((a) => a.symbol === b.symbol)?.price ?? b.entry;
                   const pnl = ((live - b.entry) / b.entry) * (b.side === "up" ? 1 : -1) * 100;
                   return (
                     <div key={b.id} className="flex items-center gap-3 rounded-lg border border-ink/12 bg-[#f2ede3] px-3 py-2">
