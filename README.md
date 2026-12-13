@@ -1,218 +1,166 @@
-# Rewind
+# REWIND
 
-**Prove you can trade. Without risking a dollar.**
+**The market remembers.**
 
-Rewind is a daily skill test for traders. Every day, one asset and one 90-day window of real market history are picked from a hash of the date. Everyone who plays that day faces the exact same tape, gets the same $1,000 of virtual capital, and has 90 seconds to trade it. Your decisions are scored against a perfect-foresight oracle, hashed, and timestamped on Solana.
+A trading-skill game with a permanent, verifiable identity. You get a hidden slice of real market
+history, you make one call, the market keeps moving without you, and the close decides. Results move
+your rating, your streak and your credential — and every call is anchored on Solana.
 
-Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Coingecko API × Superteam, December 2026).
+Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail)
+(CoinGecko API × Superteam, December 2026) — Consumer Apps track.
 
-![Rewind landing page](docs/home.png)
+**Live:** https://venerable-malabi-61b903.netlify.app
+**Repo:** https://github.com/Neotookthepill/rewind
 
-<sub>Full page: [docs/full.png](docs/full.png) · Scroll sequence: [docs/sequence.png](docs/sequence.png) · The wall: [docs/wall.png](docs/wall.png) · Card system: [docs/cards.png](docs/cards.png) · 3D card: [docs/card3d.png](docs/card3d.png) · Six-tier lineup: [docs/lineup.png](docs/lineup.png) · 3D + live data: [docs/lineup3d.png](docs/lineup3d.png)</sub>
-
-| | |
-|---|---|
-| ![The run](docs/play.png) | ![The result](docs/result.png) |
+![The landing](docs/landing.png)
 
 ---
 
-## The problem
-
-Every trader on Crypto Twitter has a track record. A screenshot, a spreadsheet, a pinned tweet. None of it is verifiable, and all of it is editable. Meanwhile the firms that need to find good traders — prop desks, funds, copy-trading platforms — have no way to tell skill from survivorship bias.
-
-Rewind starts from a different premise: **a performance record should be checkable by a stranger, without trusting the platform.**
-
-## How it works
-
-### 1. The daily seed
+## The loop
 
 ```
-seed        = sha256("rewind:v1:" + UTC date)
-asset       = universe[seed.readUInt32BE(0) % universe.length]
-era         = seed.readUInt32BE(4) % 3651      // days back, up to ~10 years
-windowEnd   = date - 30 days - era
-windowStart = windowEnd - 90 days
+sealed tape  →  one call (higher / lower)  →  locked  →  market keeps moving  →  verified close
 ```
 
-The era offset is what makes the archive matter: a challenge can drop you into 2019 as easily as last quarter, and the "what happened next" reveal is already history. If the drawn asset did not exist yet in that era, the window falls back to its most recent one — same fallback for everyone. Anyone can recompute today's asset, era and window from the date alone, so we cannot pick a flattering chart after seeing who signed up.
+1. **A sealed tape.** A window of real market history is served. The asset is hidden, the period is
+   announced, the clock runs.
+2. **One call.** Higher or lower. Once locked you cannot take it back, and the screen stops helping
+   you — the candles keep building with live prices while the panel shows `WINNING` or `AT RISK`.
+3. **A verified close.** The result is only revealed at the close, and it is computed **server-side**
+   from prices the browser never supplies. Rating, streak and credential tier follow from it.
 
-### 2. The run
+There is also a **live terminal** for shorter horizons: 5 min, 15 min, 1 h, 1 d. You place calls
+against live CoinGecko prices, they are persisted and resolved at the real price at expiry.
 
-- $1,000 of virtual capital, no leverage, no order book.
-- You are either **in cash** or **long** the asset. Nothing else.
-- One trading day per second, 90 days in 90 seconds.
-- 10 bps fee on every switch.
-- The asset is hidden until the run ends.
-
-### 3. The score (0–100)
-
-Three references are computed from the same tape:
-
-| Reference | Meaning |
+| | |
 |---|---|
-| **Hold** | $1,000 bought at the first close, held to the last |
-| **Oracle** | Best possible cash/long switching with full foresight, same fees |
-| **You** | Your actual equity after your switches |
+| ![The run, locked](docs/run-locked.png) | ![The ceremony](docs/run-result.png) |
 
-```
-capture = (yourEquity − holdEquity) / (oracleEquity − holdEquity)
-score   = 50 + 45 × clamp(capture, −1, 1)
-```
+---
 
-Matching buy & hold lands at 50. Matching the oracle lands at 95. Losing to holding goes below 50, down to 0. The score measures **how much of the available opportunity you captured**, so a violent tape and a quiet tape are scored on the same scale.
+## The credential
 
-### 4. The rating and the tiers
+Six tiers, each a different material, earned from verified calls. **Four are public. Two are secret**
+— never rendered, never named, never previewed.
 
-Ratings start at 1000 and move slowly, with three runs of prior belief that you are average:
-
-```
-rating = 1000 + 400 × Σ((score − 50) / 50) / (n + 3)
-```
-
-Only your best run of each day counts, so grinding cannot inflate you. Rarity requires both rating **and** volume:
-
-| Tier | Rating | Runs |
+| Tier | Material | Threshold |
 |---|---|---|
-| Common | — | 0 |
-| Uncommon | 1030+ | 3 |
-| Rare | 1080+ | 8 |
-| Epic | 1140+ | 18 |
-| Legendary | 1210+ | 40 |
-| God Tier | 1290+ | 80 |
+| Common | printed paper | 0 |
+| Rare | guilloché | 1 040 |
+| Epic | layered polymer | 1 090 |
+| Legendary | lacquered vermilion | 1 150 |
+| *Sealed* | *never shown* | 1 215 |
+| *Sealed* | *never shown* | 1 290 |
 
-One lucky run cannot buy you a tier. That is the whole point.
+![Credentials](docs/landing.png)
 
-### 5. The anchor
+The cards are real renders, composited with live data: the score, the accuracy, the streak and a
+short proof id are drawn onto the artwork at runtime, so the credential always reflects the player.
 
-When a run is scored, we build a canonical payload — date, handle, asset, every decision, equity, score — hash it with SHA-256, and write the hash into a Solana memo instruction:
+<sub>Card system: [docs/cards.png](docs/cards.png) · 3D lineup: [docs/lineup3d.png](docs/lineup3d.png) · Composed: [docs/composed.png](docs/composed.png)</sub>
+
+---
+
+## CoinGecko at work
+
+The hackathon requires the data to do real work, so it drives three surfaces:
+
+| Surface | Endpoint | Granularity |
+|---|---|---|
+| Live terminal prices | `/coins/markets` | ~30–60 s cache |
+| Candles for the chart | `/coins/{id}/market_chart?days=1` | **5 minutes** (289 points / 24 h) |
+| Longer candles | `/coins/{id}/market_chart?days=7` | 1 hour |
+| Call settlement | `/simple/price` | at expiry |
+
+**The honest limit:** CoinGecko does not go below five minutes. There is no per-minute candle in this
+source, so the shortest horizon is 5 minutes and the UI says so. If the feed is unavailable the
+interface switches to `MARKET REPLAY` rather than presenting simulated data as live.
+
+The API key is **never** in browser code: every call is proxied by a server route, which falls back to
+the public endpoint when no key is configured.
+
+---
+
+## Solana
+
+Each settled run is anchored with a memo instruction:
 
 ```
-rewind:v1:<date>:<sha256(payload)>
+rewind:v1:<date>:<sha256(canonical run payload)>
 ```
 
-The transaction timestamps the hash and makes it immutable. It does not store your data, only the fingerprint. Any third party can recompute the hash from the public payload and compare it to the chain — no account, no permission, no trust in us.
+The hash covers the asset, the window, every decision, the final equity and the score, so the record
+can be re-derived by anyone from public data. `/proof/[id]` shows the hash, the anchor status and the
+Solscan link. When no signer is configured the page says **local proof** instead of pretending.
 
-## Why Solana
+---
 
-Anchoring is a trivial transaction, so it has to be cheap enough to do **on every run for every player**, and fast enough to happen inside the request that scores the run. Solana settles a memo in about a second for a fraction of a cent. The same chain is where the credential goes next: an NFT card whose rarity derives from the rating, and USDC prize pools for sponsored seasons.
+## Screens
 
-## Why Coingecko
-
-The game is about the long tail. Anyone can replay Bitcoin. Rewind's rotation spans layer ones, layer twos, DeFi, memes, AI tokens, infrastructure and tokenised real-world assets — the assets that actually move on Solana, not just the top ten on a screen.
-
-Prices come from the Coingecko API and are cached at challenge creation. The game reads history, not a live feed, so the tape is identical for every player and the marginal cost of a player is close to zero.
-
-## How Coingecko API is used
-
-Every number in the product comes from Coingecko.
-
-| Endpoint | What it powers |
+| Route | What |
 |---|---|
-| `GET /coins/{id}/market_chart?vs_currency=usd&days=max` | Daily closes for the whole rotation (35 assets, up to 4,968 points each). The 90-candle run, the oracle, the score and the "what happened next" panel are all computed from this series. |
-| `GET /coins/markets?vs_currency=usd&ids=…` | Name, ticker, logo and market-cap rank shown at the reveal and on the profile history. |
+| `/` | landing: the loop, the credentials, the board, the ladder |
+| `/terminal` | the cockpit: identity, sealed market, live proof feed, rank ladder |
+| `/run` | the ranked run and its result ceremony |
+| `/live` | the live terminal: 5 m / 15 m / 1 h / 1 d calls, open positions, live P&L |
+| `/play` | the historic 90-second run (90 days, one decision per second) |
+| `/cards` | four public credentials, two sealed slots |
+| `/r/[id]` | a single run: metrics, card, proof |
+| `/leaderboard` | today's board, and the wall of every card earned |
+| `/p/[handle]` | a trader's profile |
+| `/proof/[id]` | hash, anchor, verification |
+| `/how` | how scoring works |
 
-The pipeline (`scripts/fetch-history.mjs`) pulls the series once, caches it in `data/history/*.json`, and the game reads from the cache. That is deliberate: the challenge is history, not a live feed, so the tape is identical for every player and the cost per player is zero. It also means the whole app runs offline once fetched — a judge can clone the repo and play without a key.
+---
 
-With an Analyst key the script requests `days=max`; without one it falls back to the public API and 365 days. Data is attributed on every screen that displays it ("Data by Coingecko API"), on the credential card, and in the footer.
-
-## How Solana is used
-
-Each finished run is reduced to a canonical payload — date, handle, asset, the full decision sequence, equity, score — hashed with SHA-256, and written into a **memo instruction** on Solana:
+## Architecture
 
 ```
-rewind:v1:<date>:<sha256(payload)>
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind
+three.js + React Three Fiber     3D credential cards
+lightweight-charts (TradingView) live candles and crosshair
+Motion                           landing and ceremony animation
+Solana web3.js                   run anchoring (memo)
+JSON store / Netlify Blobs       runs, calls, players
 ```
 
-The transaction timestamps the hash and orders it immutably. The `/proof/[id]` page shows the exact canonical bytes, the hash, the signature and a snippet to recompute it. A third party can verify a run without trusting the database, and the payload does not contain any personal data beyond the handle.
+- **No database server.** Runs and calls live in a JSON document; on Netlify it is backed by Blobs,
+  locally it is a file.
+- **Server-side settlement.** Entry and exit prices are read by the server. A client cannot report its
+  own result, which is the minimum bar for a competitive game.
+- **Every fetch is bounded.** Storage and market calls race against a timeout and fall back, so a slow
+  dependency can never freeze a page.
 
-Why Solana specifically: anchoring has to be cheap enough to run for **every run of every player** and fast enough to happen inside the request that scores it. A memo costs a fraction of a cent and confirms in about a second. The signer is a devnet keypair; `pnpm keypair` generates one and prints the address to fund at https://faucet.solana.com.
-
-## Stack
-
-- Next.js 15 (App Router) + React 19 + TypeScript
-- No UI framework — hand-written CSS, one canvas chart renderer
-- Data: JSON fixtures prefetched from the Coingecko API
-- Storage: a single JSON file with a serialised read-modify-write (fine for an MVP; Postgres is the obvious next step)
-- Solana: `@solana/web3.js`, memo instruction
+---
 
 ## Run it locally
 
 ```bash
 pnpm install
-
-# Pull market history from Coingecko (public API, 365 days)
-pnpm fetch
-
-# Optional: a signer for onchain anchoring (devnet)
-pnpm keypair        # writes SOLANA_SECRET_KEY to .env.local
-# then fund the printed address at https://faucet.solana.com
-
-pnpm dev            # http://localhost:4317
+cp .env.example .env.local     # optional: COINGECKO_API_KEY, SOLANA_SECRET_KEY
+pnpm dev                       # http://localhost:3000
 ```
 
-Without `COINGECKO_API_KEY` the fetch uses the public API and 365 days of daily closes. With a pro key it requests full history (`days=max`).
-
-### Seeding demo players
+Optional data and demo:
 
 ```bash
-pnpm demo:seed      # 8 players, 14 days of history
+pnpm fetch        # refresh the cached history used by the historic run
+pnpm demo:seed    # seed a board with demo players
 ```
 
-## Project structure
+Deploy: the repo ships a `netlify.toml`; import the project, set `NEXT_PUBLIC_SITE_URL`, and Netlify
+builds it. No other configuration is required.
 
-```
-app/
-  page.tsx            landing + today's challenge
-  play/               the 90-second run
-  r/[id]/             result, reveal, credential
-  p/[handle]/         public profile
-  leaderboard/        daily and all-time boards
-  proof/[id]/         hash, anchor, verification
-  how/                scoring, fairness, anchor
-  about/              why Solana, why Coingecko
-  api/                challenge, run submit, leaderboard
-lib/
-  seed.ts             deterministic daily seed + canonical hashing
-  engine.ts           replay, oracle, capture score, rating, tiers
-  data.ts             dataset loading, challenge building
-  runs.ts             submit, rating aggregation, leaderboards
-  solana.ts           memo anchoring
-  store.ts            JSON store with a write queue
-components/
-  Game.tsx            the run loop
-  PriceChart.tsx      canvas renderer (candles, markers, future)
-  CredentialCard.tsx  the shareable credential
-scripts/
-  fetch-history.mjs   CoinGecko prefetch
-  seed-demo.mjs       demo players
-  gen-keypair.mjs     devnet signer
-```
+---
 
-## What's next
+## Status, honestly
 
-- **NFT credentials** — the card as a compressed NFT whose rarity is derived from the rating.
-- **Talent layer** — prop firms and copy-trading platforms pay for access to verified traders, with the player's consent.
-- **Sponsored seasons** — weekly and monthly boards with USDC prize pools funded by the sponsor of the day.
+**Working:** landing, cockpit, ranked run with delayed resolution and ceremony, live terminal with
+persisted calls, credentials with live data, public wall, proof page.
 
-## Attribution
+**Not finished:** the ranked run does not yet appear in the public ladder (rating moves, the ladder
+still reads historic runs); Rivals and History screens from the design handoff are not ported; there is
+no sound.
 
-All price data is provided by the [Coingecko API](https://www.coingecko.com/en/api). Every screen that displays a price carries the "Data by Coingecko API" attribution.
-
-## Troubleshooting
-
-**`Failed to load SWC binary`** — on macOS, a hardened Node binary can refuse the native
-`@next/swc-*` addon (team-ID mismatch in the code signature). Next falls back to a WASM build:
-
-```bash
-pnpm add -D @next/swc-wasm-nodejs@<your next version>
-NEXT_TEST_WASM_DIR="$PWD/node_modules/@next/swc-wasm-nodejs" pnpm dev
-```
-
-**Runs show "local proof"** — the signer has no SOL. Fund the address printed by
-`pnpm keypair` at https://faucet.solana.com (Devnet), restart the server, and new runs anchor.
-
-**The leaderboard is empty** — `data/db.json` is gitignored. Run `pnpm demo:seed`.
-
-## Licence
-
-MIT
+**Known limit:** CoinGecko's public feed caches prices for about a minute, so the terminal refreshes
+about every 8 seconds and shows how long ago it pulled — it does not tick like an exchange feed.
