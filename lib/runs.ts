@@ -227,9 +227,25 @@ export async function getLeaderboard(scope: "day" | "all", date = utcToday()) {
       byPlayer.set(run.handle, list);
     }
 
+    // ranked calls move the rating outside the historic run pipeline, so the
+    // ladder has to know about them or the identity loop never closes
+    const rankedCalls = Object.values(db.ranked ?? {}).filter((c) => c.status === "closed");
+    const rankedByHandle = new Map<string, { rating: number; total: number; wins: number; streak: number }>();
+    for (const call of rankedCalls) {
+      const entry = rankedByHandle.get(call.handle) ?? { rating: 0, total: 0, wins: 0, streak: 0 };
+      entry.total += 1;
+      if (call.won) entry.wins += 1;
+      const player = db.players[call.handle];
+      entry.rating = player?.rankedRating ?? 1000;
+      entry.streak = player?.rankedStreak ?? 0;
+      rankedByHandle.set(call.handle, entry);
+    }
+
     const rows = [...byPlayer.entries()]
       .map(([handle, list]) => {
-        const rating = ratingFor(ratedScores(list));
+        const runRating = ratingFor(ratedScores(list));
+        const ranked = rankedByHandle.get(handle);
+        const rating = ranked ? ranked.rating : runRating;
         const best = list.reduce((acc, r) => (r.score > acc.score ? r : acc), list[0]);
         const tier = tierFor(rating, list.length);
         const { candles } = challengeForRun(best);
@@ -252,15 +268,43 @@ export async function getLeaderboard(scope: "day" | "all", date = utcToday()) {
           exit: prices.length ? prices[prices.length - 1] : 0,
           prices,
           wins: list.filter((r) => r.alpha > 0).length,
-          streak: db.players[handle]?.streak ?? 0,
+          streak: ranked ? ranked.streak : db.players[handle]?.streak ?? 0,
+          ranked: ranked?.total ?? 0,
           rank: 0,
         };
       })
-      .sort((a, b) => b.rating - a.rating)
-      .slice(0, 50)
-      .map((row, i) => ({ ...row, rank: i + 1 }));
+      .sort((a, b) => b.rating - a.rating);
 
-    return { scope: "all" as const, date, rows, players: rows.length, runs: runs.length };
+    // players who only ever placed ranked calls still belong on the ladder
+    for (const [handle, ranked] of rankedByHandle) {
+      if (byPlayer.has(handle)) continue;
+      const tier = tierFor(ranked.rating, ranked.total);
+      rows.push({
+        handle,
+        rating: Math.round(ranked.rating),
+        runs: 0,
+        bestScore: 0,
+        bestRunId: "",
+        tier: tier.label,
+        tierKey: tier.key,
+        tierColor: tier.color,
+        symbol: "—",
+        alpha: 0,
+        side: "CASH",
+        entry: 0,
+        exit: 0,
+        prices: [] as number[],
+        wins: ranked.wins,
+        streak: ranked.streak,
+        ranked: ranked.total,
+        rank: 0,
+      } as (typeof rows)[number]);
+    }
+
+    rows.sort((a, b) => b.rating - a.rating);
+    const ranked = rows.slice(0, 50).map((row, i) => ({ ...row, rank: i + 1 }));
+
+    return { scope: "all" as const, date, rows: ranked, players: ranked.length, runs: runs.length };
   });
 }
 
