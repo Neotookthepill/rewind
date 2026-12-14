@@ -29,7 +29,7 @@ export default async function LeaderboardPage() {
     >
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: 18 }}>
         {rows.map((r) => (
-          <Link key={r.handle} href={`/p/${r.handle}`} style={{ textDecoration: "none", color: "inherit" }}>
+          <Link key={r.handle} href="/terminal" style={{ textDecoration: "none", color: "inherit" }}>
             <div style={{ position: "relative" }}>
               <div
                 style={{
@@ -66,7 +66,7 @@ export default async function LeaderboardPage() {
         <div className="ck-sec">Today&apos;s board</div>
         <div className="ck-ladder-wide">
           {dayRows.map((r) => (
-            <Link key={r.runId} href={`/r/${r.runId}`}>
+            <Link key={r.runId} href="/terminal">
               <span>#{r.rank}</span>
               <b>@{r.handle}</b>
               <span>{r.symbol}</span>

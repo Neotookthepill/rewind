@@ -58,6 +58,18 @@ export function CandleCurtain({ candles, liveId = "bitcoin" }: { candles: number
       const step = w / series.length;
       const bw = Math.max(4, step * 0.34);
 
+      // live price line + tag: the market is being written as you watch
+      const lastPrice = series[series.length - 1];
+      const ly = y(lastPrice);
+      ctx.strokeStyle = "rgba(216,255,63,0.55)";
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, ly);
+      ctx.lineTo(w - 96, ly);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
       series.forEach((v, i) => {
         const prev = i === 0 ? v : series[i - 1];
         const up = v >= prev;
@@ -65,12 +77,21 @@ export function CandleCurtain({ candles, liveId = "bitcoin" }: { candles: number
         const top = y(Math.max(v, prev));
         const bottom = y(Math.min(v, prev));
         const grad = ctx.createLinearGradient(0, top, 0, bottom + 40);
-        grad.addColorStop(0, up ? "rgba(216,255,63,0.85)" : "rgba(255,86,59,0.85)");
-        grad.addColorStop(1, up ? "rgba(216,255,63,0.12)" : "rgba(255,86,59,0.12)");
+        grad.addColorStop(0, up ? "rgba(216,255,63,1)" : "rgba(255,86,59,1)");
+        grad.addColorStop(1, up ? "rgba(216,255,63,0.28)" : "rgba(255,86,59,0.28)");
         ctx.fillStyle = grad;
         ctx.fillRect(x - bw / 2, top, bw, Math.max(3, bottom - top));
         ctx.fillRect(x - 1, top - 18, 2, bottom - top + 36);
       });
+
+      // price tag on the right edge, updated with every poll
+      const tagW = 96;
+      ctx.fillStyle = "#d8ff3f";
+      ctx.fillRect(w - tagW, ly - 14, tagW, 28);
+      ctx.fillStyle = "#080a0b";
+      ctx.font = "600 13px 'JetBrains Mono', monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(`$${lastPrice >= 1000 ? lastPrice.toLocaleString("en-US", { maximumFractionDigits: 0 }) : lastPrice.toFixed(2)}`, w - tagW + 10, ly + 5);
     };
     draw();
     window.addEventListener("resize", draw);

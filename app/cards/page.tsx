@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { CockpitShell } from "@/components/cockpit/shell";
+import { WebGLGuard } from "@/components/webgl-guard";
+import { CardStageClient } from "@/components/cockpit/card-stage-client";
 
 const PUBLIC_TIERS = [
   { file: "common", name: "Common", threshold: "0" },
@@ -16,7 +18,9 @@ export default function CardsPage() {
       title={<>Four are public.<br /><span style={{ color: "#d8ff3f" }}>Two are secret.</span></>}
       lead="Each tier is a different material, earned from verified calls. The last two are never rendered, never named, never previewed."
     >
-      <div className="ck-cards">
+      <WebGLGuard
+        fallback={
+          <div className="ck-cards">
         {PUBLIC_TIERS.map((t) => (
           <figure key={t.file} className="ck-card">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -28,7 +32,11 @@ export default function CardsPage() {
         ))}
         <div className="ck-card sealed"><span>SEALED · 05</span></div>
         <div className="ck-card sealed"><span>SEALED · 06</span></div>
-      </div>
+          </div>
+        }
+      >
+        <CardStageClient publicOnly />
+      </WebGLGuard>
 
       <div style={{ marginTop: 48, display: "flex", gap: 12, flexWrap: "wrap" }}>
         <Link href="/run" className="ck-land-cta">Earn one</Link>

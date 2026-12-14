@@ -126,7 +126,7 @@ export default async function Landing() {
         </p>
         <div className="ck-wall">
           {runs.slice(0, 9).map((r) => (
-            <Link key={r.runId} href={`/r/${r.runId}`} className="ck-wallrow">
+            <Link key={r.runId} href="/terminal" className="ck-wallrow">
               <b>@{r.handle}</b>
               <em>{r.score.toFixed(1)}</em>
             </Link>
@@ -145,7 +145,7 @@ export default async function Landing() {
         <p className="ck-sec-lead">The ladder is public and moves every session.</p>
         <div className="ck-ladder-wide">
           {ladder.map((t) => (
-            <Link key={t.handle} href={`/p/${t.handle}`}>
+            <Link key={t.handle} href="/terminal">
               <span>#{t.rank}</span>
               <b>@{t.handle}</b>
               <span>{t.tier}</span>

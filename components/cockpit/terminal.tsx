@@ -79,7 +79,7 @@ export function CockpitTerminal({
           <Link href="/leaderboard?scope=all">Rivals</Link>
           <Link href="/cards">Credentials</Link>
           <Link href="/live">Live</Link>
-          <Link href="/how">How it works</Link>
+          <Link href="/leaderboard?scope=all">Rivals</Link>
         </nav>
         <div className="ck-session">
           <span className="open">● SESSION OPEN</span>
@@ -137,10 +137,10 @@ export function CockpitTerminal({
           )}
 
           <div className="ck-menu">
-            <Link href={player ? `/p/${player.handle}` : "/leaderboard?scope=all"}>
+            <Link href="/terminal">
               <b>Performance</b><small>rating, history, calls</small><span>LIVE</span>
             </Link>
-            <Link href={player ? `/p/${player.handle}` : "/leaderboard?scope=all"}>
+            <Link href="/live">
               <b>Verified calls</b><small>{player?.wins ?? 0} profitable runs</small><span>{player?.runs ?? 0}</span>
             </Link>
             <Link href="/cards"><b>Badges</b><small>six credential tiers</small><span>06</span></Link>
@@ -196,7 +196,7 @@ export function CockpitTerminal({
               </div>
               <strong><SessionClock /></strong>
             </div>
-            <Link href="/play" className="ck-start">Start today&apos;s run</Link>
+            <Link href="/run" className="ck-start">Start today&apos;s run</Link>
           </div>
         </main>
 
@@ -209,7 +209,7 @@ export function CockpitTerminal({
             <div className="ck-sec">Around your rank <span>GLOBAL</span></div>
             <div className="ck-ladder">
               {ladder.slice(0, 6).map((t) => (
-                <Link key={t.handle} href={`/p/${t.handle}`} className={`ck-trader ${t.handle === player?.handle ? "you" : ""}`}>
+                <Link key={t.handle} href="/terminal" className={`ck-trader ${t.handle === player?.handle ? "you" : ""}`}>
                   <span className="pos">{t.rank}</span>
                   <b>{t.handle === player?.handle ? "YOU" : `@${t.handle}`}</b>
                   <em>{t.rating.toLocaleString("en-US")}</em>
