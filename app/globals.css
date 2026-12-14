@@ -2559,3 +2559,17 @@ body.theme-paper { background: transparent; }
   .ck-session .open{display:none}
   .ck-runpanel h2,.ck-runpanel p{max-width:100%;overflow-wrap:anywhere}
 }
+
+/* premium depth: panels get light, buttons get weight */
+.ck-sec-block, .ck-runpanel, .ck-left, .ck-right { box-shadow: inset 0 1px 0 rgba(244,243,236,0.04); }
+.ck-land-cta{box-shadow:0 0 0 1px rgba(216,255,63,.35), 0 10px 30px rgba(216,255,63,.14)}
+.ck-land-cta:hover{box-shadow:0 0 0 1px rgba(216,255,63,.6), 0 14px 40px rgba(216,255,63,.22)}
+.ck-ghost{transition:border-color .2s ease, color .2s ease, background .2s ease}
+.ck-ghost:hover{background:rgba(216,255,63,.06)}
+.ck-card{transition:transform .25s cubic-bezier(.16,1,.3,1), box-shadow .25s ease}
+.ck-card:hover{transform:translateY(-6px);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.ck-wallrow{transition:border-color .2s ease, background .2s ease}
+.ck-wallrow:hover{border-color:#d8ff3f;background:#141a1c}
+.ck-trader:hover{background:#141a1c}
+.ck-sound{transition:color .2s ease, border-color .2s ease}
+.ck-sound:hover{border-color:#d8ff3f}

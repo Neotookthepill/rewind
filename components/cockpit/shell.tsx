@@ -6,7 +6,7 @@ const NAV = [
   { href: "/run", label: "Ranked run" },
   { href: "/live", label: "Live" },
   { href: "/cards", label: "Credentials" },
-  { href: "/leaderboard?scope=all", label: "Rivals" },
+  { href: "/rivals", label: "Rivals" },
 ];
 
 export function CockpitShell({

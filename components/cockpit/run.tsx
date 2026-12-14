@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CockpitChart } from "./chart";
+import { SoundToggle } from "./sound-toggle";
+import { impact, tick, whoosh } from "@/lib/sound";
 
 type Phase = "idle" | "locked" | "resolving" | "result";
 
@@ -39,6 +41,7 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
     setLeft(RESOLVE_SECONDS);
     setNow(Date.now());
     setPhase("locked");
+    whoosh();
     // the entry price is read by the server, so the call cannot be gamed
     try {
       const res = await fetch("/api/ranked", {
@@ -85,8 +88,10 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
       const elapsed = (Date.now() - now) / 1000;
       const remaining = Math.max(0, RESOLVE_SECONDS - elapsed);
       setLeft(Math.ceil(remaining));
+      if (Math.ceil(remaining) !== left) tick();
       if (remaining <= 0) {
         setPhase("result");
+        impact((side === "up" ? series.at(-1) ?? 0 : 0) >= entry);
         clearInterval(t);
         void (async () => {
           try {
@@ -141,6 +146,7 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
         <div className="ck-session">
           <span className="open">● {phase === "idle" ? "READY" : phase === "result" ? "SETTLED" : "RUN IN PROGRESS"}</span>
           {phase === "locked" && <span>{String(left).padStart(2, "0")}s</span>}
+          <SoundToggle />
           <div className="ck-avatar">AK</div>
         </div>
       </header>
