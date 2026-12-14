@@ -10,7 +10,8 @@ import { MobileCta } from "./MobileCta";
  */
 export function Chrome() {
   const pathname = usePathname();
-  const bare = pathname === "/" || pathname.startsWith("/terminal") || pathname.startsWith("/live") || pathname.startsWith("/run");
+  // the paper navigation belonged to the previous design: the cockpit brings its own
+  const bare = true;
   if (bare) return null;
   return (
     <>

@@ -54,7 +54,7 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
   const [stats, setStats] = useState<Stats>(null);
   const [handle, setHandle] = useState("");
   const [horizon, setHorizon] = useState<(typeof HORIZONS)[number]>(HORIZONS[0]);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [intro, setIntro] = useState(true);
   const [flash, setFlash] = useState<"up" | "down" | "">("");
@@ -353,14 +353,15 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
                   {asset.name} · live
                   <span className="text-ink/40">/</span>
                   <span className="text-vermilion">
-                    next {tf.label} candle in{" "}
-                    {(() => {
-                      const ms = tf.minutes * 60000;
-                      const left = ms - (now % ms);
-                      const m = Math.floor(left / 60000);
-                      const sec = Math.floor((left % 60000) / 1000);
-                      return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
-                    })()}
+                    {now
+                      ? `next ${tf.label} candle in ${(() => {
+                          const ms = tf.minutes * 60000;
+                          const left = ms - (now % ms);
+                          const m = Math.floor(left / 60000);
+                          const sec = Math.floor((left % 60000) / 1000);
+                          return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+                        })()}`
+                      : "candles loading" }
                   </span>
                 </div>
                 <div className={`mt-1 flex items-baseline gap-3 ${flash ? `rw-price ${flash}` : "rw-price"}`}>

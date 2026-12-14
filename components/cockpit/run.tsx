@@ -139,8 +139,8 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
           <Link href="/cards">Credentials</Link>
         </nav>
         <div className="ck-session">
-          <span className="open">● RUN IN PROGRESS</span>
-          <span>{String(left).padStart(2, "0")}s</span>
+          <span className="open">● {phase === "idle" ? "READY" : phase === "result" ? "SETTLED" : "RUN IN PROGRESS"}</span>
+          {phase === "locked" && <span>{String(left).padStart(2, "0")}s</span>}
           <div className="ck-avatar">AK</div>
         </div>
       </header>
