@@ -42,7 +42,7 @@ export function LiveIntro({
         position: "fixed",
         inset: 0,
         zIndex: 100,
-        backgroundColor: "#f2ede3",
+        backgroundColor: "#080a0b",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -58,14 +58,14 @@ export function LiveIntro({
           inset: 0,
           opacity: 0.5,
           backgroundImage:
-            "repeating-linear-gradient(to bottom, rgba(11,11,12,0.055) 0 1px, transparent 1px 46px)",
+            "repeating-linear-gradient(to bottom, rgba(244,243,236,0.05) 0 1px, transparent 1px 46px)",
         }}
       />
       <div
         style={{
           position: "absolute",
           inset: 0,
-          background: "radial-gradient(60% 60% at 50% 40%, rgba(255,60,0,0.07), transparent 70%)",
+          background: "radial-gradient(60% 60% at 50% 40%, rgba(216,255,63,0.08), transparent 70%)",
         }}
       />
 
@@ -76,7 +76,7 @@ export function LiveIntro({
             fontSize: 11,
             letterSpacing: "0.34em",
             textTransform: "uppercase",
-            color: "#6e685e",
+            color: "#8d9599",
             opacity: step >= 1 ? 1 : 0,
             transform: step >= 1 ? "translateY(0)" : "translateY(10px)",
             transition: "opacity 500ms ease, transform 500ms ease",
@@ -106,7 +106,7 @@ export function LiveIntro({
             fontFamily: "var(--serif)",
             fontStyle: "italic",
             fontSize: "clamp(20px, 3vw, 34px)",
-            color: "#ff3c00",
+            color: "#d8ff3f",
             marginTop: 4,
             opacity: step >= 2 ? 1 : 0,
             transition: "opacity 500ms ease 120ms",
@@ -121,7 +121,7 @@ export function LiveIntro({
             display: "inline-flex",
             alignItems: "center",
             gap: 12,
-            border: "1px solid rgba(11,11,12,0.2)",
+            border: "1px solid rgba(244,243,236,0.22)",
             borderRadius: 999,
             padding: "10px 20px",
             opacity: step >= 3 ? 1 : 0,
@@ -134,7 +134,7 @@ export function LiveIntro({
               width: 6,
               height: 6,
               borderRadius: 999,
-              background: "#ff3c00",
+              background: "#d8ff3f",
               animation: "rewind-pulse 1.4s ease-in-out infinite",
             }}
           />
@@ -144,6 +144,7 @@ export function LiveIntro({
               fontSize: 11,
               letterSpacing: "0.24em",
               textTransform: "uppercase",
+              color: "#f4f3ec",
             }}
           >
             Period · {horizon}
@@ -162,7 +163,7 @@ export function LiveIntro({
           fontSize: 9,
           letterSpacing: "0.28em",
           textTransform: "uppercase",
-          color: "#6e685e",
+          color: "#5f686d",
         }}
       >
         click anywhere to skip

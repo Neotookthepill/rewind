@@ -7,7 +7,7 @@ export default async function LivePage() {
   const assets = await liveAssets();
 
   return (
-    <main className="min-h-screen">
+    <main className="ck-root ck-flow">
       <LiveTerminal assets={assets} />
     </main>
   );
