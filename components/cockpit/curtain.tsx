@@ -1,14 +1,42 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** Full-bleed market curtain behind the hero: the market is the backdrop. */
-export function CandleCurtain({ candles }: { candles: number[] }) {
+export function CandleCurtain({ candles, liveId = "bitcoin" }: { candles: number[]; liveId?: string }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
+  const [series, setSeries] = useState(candles);
+
+  // the last candle follows the live price, like the handoff asks
+  useEffect(() => {
+    let alive = true;
+    const tick = async () => {
+      try {
+        const res = await fetch("/api/live/quote", { cache: "no-store" });
+        const data = (await res.json()) as { quotes: { id: string; price: number }[] };
+        const q = data.quotes?.find((x) => x.id === liveId);
+        if (!alive || !q) return;
+        setSeries((prev) => {
+          if (!prev.length) return prev;
+          const next = [...prev];
+          next[next.length - 1] = q.price;
+          return next;
+        });
+      } catch {
+        // keep the last frame
+      }
+    };
+    tick();
+    const t = setInterval(tick, 10000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, [liveId]);
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || !candles.length) return;
+    if (!canvas || !series.length) return;
     const draw = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = window.innerWidth;
@@ -22,16 +50,16 @@ export function CandleCurtain({ candles }: { candles: number[] }) {
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, w, h);
 
-      const min = Math.min(...candles);
-      const max = Math.max(...candles);
+      const min = Math.min(...series);
+      const max = Math.max(...series);
       const span = max - min || 1;
       const pad = 60;
       const y = (v: number) => h - pad - ((v - min) / span) * (h - pad * 2);
-      const step = w / candles.length;
+      const step = w / series.length;
       const bw = Math.max(4, step * 0.34);
 
-      candles.forEach((v, i) => {
-        const prev = i === 0 ? v : candles[i - 1];
+      series.forEach((v, i) => {
+        const prev = i === 0 ? v : series[i - 1];
         const up = v >= prev;
         const x = step * i + step / 2;
         const top = y(Math.max(v, prev));
@@ -47,7 +75,7 @@ export function CandleCurtain({ candles }: { candles: number[] }) {
     draw();
     window.addEventListener("resize", draw);
     return () => window.removeEventListener("resize", draw);
-  }, [candles]);
+  }, [series]);
 
   return <canvas ref={ref} className="ck-curtain" aria-hidden />;
 }

@@ -12,6 +12,7 @@ import {
 } from "lightweight-charts";
 import type { Candle, LiveAsset } from "@/lib/live";
 import { LiveIntro } from "./live-intro";
+import { useCandles } from "./cockpit/use-candles";
 import { useQuotes } from "./cockpit/use-quotes";
 
 const TIMEFRAMES = [
@@ -49,7 +50,6 @@ function money(v: number) {
 export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
   const [active, setActive] = useState(0);
   const [tf, setTf] = useState<(typeof TIMEFRAMES)[number]>(TIMEFRAMES[0]);
-  const [candles, setCandles] = useState<Candle[]>([]);
   const [bets, setBets] = useState<Bet[]>([]);
   const [stats, setStats] = useState<Stats>(null);
   const [handle, setHandle] = useState("");
@@ -76,19 +76,8 @@ export function LiveTerminal({ assets }: { assets: LiveAsset[] }) {
   });
   const asset = liveAssets[active];
 
-  // load candles for the active asset + timeframe
-  useEffect(() => {
-    let dead = false;
-    fetch(`/api/live/candles?id=${asset.id}&minutes=${tf.minutes}`)
-      .then((r) => r.json())
-      .then((d: { candles: Candle[] }) => {
-        if (!dead) setCandles(d.candles ?? []);
-      })
-      .catch(() => undefined);
-    return () => {
-      dead = true;
-    };
-  }, [asset.id, tf.minutes]);
+  // candles advance with the market: the chart is the product
+  const { candles } = useCandles(asset.id, tf.minutes as 5 | 15 | 60, [], 15000);
 
   // build the chart once
   useEffect(() => {
