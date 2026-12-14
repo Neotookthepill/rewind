@@ -2534,3 +2534,28 @@ body.theme-paper { background: transparent; }
 .ck-land-end h2{margin:0;font-size:clamp(34px,6vw,86px);letter-spacing:-.06em;line-height:.9;font-weight:900;text-transform:uppercase}
 .ck-land-end h2 span{color:#d8ff3f}
 @media(max-width:1000px){.ck-steps,.ck-wall{grid-template-columns:1fr}.ck-cards{grid-template-columns:repeat(3,1fr)}}
+
+/* run page: the call panel must survive on mobile */
+.ck-run-grid{display:grid;grid-template-columns:1fr 320px;gap:14px;padding:18px;min-height:0}
+.ck-runpanel{border:1px solid var(--ck-line);background:#0b0e0f;padding:16px;overflow:auto}
+@media(max-width:900px){
+  .ck-run-grid{grid-template-columns:1fr;grid-template-rows:auto auto}
+  .ck-run-grid .ck-market{min-height:52vh}
+}
+
+.ck-run-grid > *{min-width:0}
+.ck-run-grid .ck-market{overflow:hidden}
+@media(max-width:900px){
+  .ck-runpanel h2{font-size:20px !important}
+  .ck-runpanel p{font-size:11px}
+}
+
+/* the run page must scroll on a phone: the cockpit root is fixed by default */
+.ck-run-root{position:relative !important;inset:auto !important;height:auto !important;min-height:100vh;overflow:visible !important}
+
+@media(max-width:900px){
+  .ck-top{grid-template-columns:1fr auto !important}
+  .ck-top .ck-nav{display:none}
+  .ck-session .open{display:none}
+  .ck-runpanel h2,.ck-runpanel p{max-width:100%;overflow-wrap:anywhere}
+}

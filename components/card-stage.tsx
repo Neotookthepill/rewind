@@ -101,10 +101,10 @@ export function CardStage({
   const spacing = 1.62;
 
   return (
-    <div className="mx-auto aspect-[2.4] w-full max-w-[1200px]">
+    <div className="mx-auto aspect-[3.1] w-full max-w-[1180px]">
       <Canvas
         dpr={[1, 2]}
-        camera={{ position: [0, 0.05, publicOnly ? 8.2 : 9.1], fov: 30 }}
+        camera={{ position: [0, 0.05, publicOnly ? 7.4 : 9.1], fov: 30 }}
         gl={{ antialias: true, alpha: true }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;

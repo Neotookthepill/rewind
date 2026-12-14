@@ -129,7 +129,7 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
   }, []);
 
   return (
-    <div className="ck-root" style={{ gridTemplateRows: "58px 1fr" }}>
+    <div className="ck-root ck-run-root" style={{ gridTemplateRows: "58px 1fr" }}>
       <header className="ck-top">
         <div className="ck-logo"><span className="ck-mark"><i /><i /><i /></span>REWIND</div>
         <nav className="ck-nav">
@@ -145,7 +145,7 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
         </div>
       </header>
 
-      <div className="ck-work" style={{ gridTemplateColumns: "1fr 320px", padding: 18, gap: 14 }}>
+      <div className="ck-run-grid">
         <div className="ck-market" style={{ overflow: "hidden" }}>
           <CockpitChart candles={series} revealAt={0.82} />
           <div className="ck-tools">
@@ -185,7 +185,7 @@ export function RankedRun({ candles, assetId }: { candles: number[]; assetId: st
           )}
         </div>
 
-        <aside className="ck-right" style={{ border: "1px solid var(--ck-line)", overflow: "auto" }}>
+        <aside className="ck-runpanel">
           <div className="ck-sec">Your call <b>{phase === "idle" ? "OPEN" : "LOCKED"}</b></div>
 
           {phase === "idle" && (
